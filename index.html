@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7a1f33">
+<meta name="apple-mobile-web-app-title" content="Trajectory">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<title>Trajectory</title>
+<meta name="claude:search" content="A personal Bible and apologetics study app. Each day you press Start and are guided through prayer, today's Bible chapters, memory verse practice, a study topic and a reflection, with notes saved automatically. It tracks a multi-year reading and debate-preparation plan with streaks, levels, badges, quizzes and a practice debate partner. It looks like a deep red study notebook app with a phase timeline and a day grid.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, devotional, disciplined, with quiet rewards; a private study companion.
+   IDEA: a bound study logbook with a ribbon: each day a guided page, each phase a chapter of the book.
+   PICTURE: the oxblood "today" cover with the Start button, today's plan and a level ring; the 3-year phase timeline.
+   COLOUR and TYPE: oxblood cover, white pages on a warm grey desk, teal for done; Spectral headings, Inter text.
+   LAYOUT: sidebar on wide screens, bottom tab bar on phones; the daily session is one focused column of steps. */
+:root{color-scheme:light dark;--desk:light-dark(#f3eeed,#100d0e);--bg:light-dark(#ffffff,#1a1517);--pg:light-dark(#f7f2f1,#241c1f);--ink:light-dark(#1d1416,#f3ebec);--mute:light-dark(#6c5c60,#b4a3a7);--line:light-dark(#e6dcde,#3a2d31);--ox:#7a1f33;--ox2:#5a1424;--oxd:light-dark(#7a1f33,#d0677d);--ok:light-dark(#0e7c7b,#3cc2bf);--okbg:light-dark(#dcf0ef,#143534);--warn:light-dark(#a3471a,#ec9364);--warnbg:light-dark(#fbe9df,#3a2219)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:21px;margin:26px 0 10px}
+a{color:var(--oxd)}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--ox);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 14px 18px;display:flex;flex-direction:column;gap:2px}
+.brand{font-family:Spectral,Georgia,serif;font-size:28px;font-weight:700;padding:0 10px 14px}
+.side a{display:flex;align-items:center;gap:12px;color:#f3d9de;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500;min-height:44px}
+.side a:hover{background:#ffffff14}.side a[aria-current]{background:#fff;color:var(--ox)}
+.side svg,.tabs svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side .foot{margin-top:auto;font-size:13px;color:#f3d9de;padding:10px}
+.side .foot .dot{background:#8ff0ec}
+.tabs{display:none}
+main{padding:clamp(18px,3vw,40px) max(4vw,16px) 48px;max-width:1180px;width:100%}
+@media(max-width:900px){.app{display:block}.side{display:none}
+ .tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 6px;font-size:11.5px;color:var(--mute);text-decoration:none;min-height:54px}
+ .tabs a[aria-current]{color:var(--oxd);font-weight:600}
+ main{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(96px + env(safe-area-inset-bottom))}}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;color:var(--mute)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
+.dot.busy{background:var(--warn)!important}
+.lead{color:var(--mute);max-width:68ch;margin:6px 0 16px}
+.note{font-size:14px;color:var(--mute)}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+@media(max-width:980px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.cover{background:radial-gradient(120% 140% at 100% 0%,#9c2c45 0%,var(--ox) 45%,var(--ox2) 100%);color:#fff;border-radius:22px;padding:clamp(20px,3.4vw,36px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;box-shadow:0 14px 34px -18px #5a142499}
+.cover h2{font-size:clamp(30px,4.6vw,48px)}
+.cover .sub{color:#f3d9de;margin:6px 0 16px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.plan li{background:#ffffff17;border:1px solid #ffffff26;border-radius:12px;padding:10px 12px;font-size:14px;color:#f8e6e9}
+.plan li b{display:block;color:#fff;font-size:15px}
+.plan li.done{background:#ffffff2e}.plan li.done b::after{content:" ✓"}
+.go{font:inherit;font-size:18px;font-weight:700;background:#fff;color:var(--ox);border:0;border-radius:14px;padding:16px 28px;min-height:56px;cursor:pointer;box-shadow:0 6px 18px -8px #0006;transition:transform .15s}
+.go:hover{transform:translateY(-1px)}
+.ring{width:132px;height:132px;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:12px;color:#f3d9de;line-height:1.3}.ring b{font-family:Spectral,Georgia,serif;font-size:30px;color:#fff;line-height:1}
+@media(max-width:600px){.cover{grid-template-columns:minmax(0,1fr)}.ring{width:104px;height:104px;justify-self:start;order:-1}.go{width:100%}}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 14px;min-height:84px;font:inherit;cursor:pointer}
+.tile b{font-family:Spectral,Georgia,serif;font-size:20px}.tile span{font-size:13px;color:var(--mute)}
+.tile[aria-pressed=true]{background:var(--okbg);border-color:var(--ok)}.tile[aria-pressed=true] b::after{content:" ✓";color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-family:Spectral,Georgia,serif;font-size:30px;line-height:1.1}.stat span{font-size:13px;color:var(--mute)}
+.fig{position:relative;min-height:210px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.heat{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-rows:repeat(7,1fr);gap:3px}
+.heat i{aspect-ratio:1;border-radius:3px;background:var(--line)}
+.heat i[data-v="1"]{background:color-mix(in srgb,var(--ok) 30%,var(--line))}.heat i[data-v="2"]{background:color-mix(in srgb,var(--ok) 55%,var(--line))}.heat i[data-v="3"]{background:color-mix(in srgb,var(--ok) 78%,var(--line))}.heat i[data-v="4"]{background:var(--ok)}
+.heat i.today{outline:2px solid var(--oxd)}
+button,.btn{font:inherit;font-weight:500;min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:disabled{opacity:.5;cursor:default}
+.pri{background:var(--ox);border-color:var(--ox);color:#fff}.okb{background:var(--ok);border-color:var(--ok);color:#fff}
+.sm{min-height:36px;padding:4px 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+textarea{min-height:84px;resize:vertical;line-height:1.5}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.between{justify-content:space-between}
+.list{display:grid;gap:10px}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--bg)}
+.card.cur{border:2px solid var(--oxd)}
+.card h4{margin:0;font-size:17px;font-weight:600}.card .sub{font-size:14px;color:var(--mute)}
+details.card>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:32px}
+details.card>summary::-webkit-details-marker{display:none}
+.pill{flex:none;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--pg);color:var(--mute);white-space:nowrap}
+.pill.s1{background:var(--warnbg);color:var(--warn)}.pill.s2,.pill.s3{background:var(--okbg);color:var(--ok)}
+.chk{display:flex;gap:12px;align-items:center;cursor:pointer;color:var(--ink);margin:0}
+.chk input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--ok)}
+.readrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--pg)}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.steps{display:flex;gap:6px;margin:10px 0 18px}.steps i{flex:1;height:6px;border-radius:6px;background:var(--line)}.steps i.on{background:var(--oxd)}.steps i.done{background:var(--ok)}
+.session{max-width:780px;margin:0 auto}
+.kicker{font-size:14px;font-weight:600;color:var(--oxd)}
+.quote{font-family:Spectral,Georgia,serif;font-size:clamp(22px,3vw,28px);line-height:1.3;margin:14px 0;padding-left:16px;border-left:4px solid var(--oxd)}
+.flash{border:2px solid var(--oxd);border-radius:20px;padding:clamp(18px,4vw,34px);text-align:center;background:var(--pg)}
+.flash .ref{font-family:Spectral,Georgia,serif;font-size:clamp(30px,5vw,46px);line-height:1.1}
+.flash .txt{font-size:19px;max-width:56ch;margin:14px auto;white-space:pre-wrap;text-align:left}
+.hint{font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em;font-size:17px;margin:12px auto;max-width:56ch;text-align:left;color:var(--mute)}
+.ai{white-space:pre-wrap;background:var(--pg);border-radius:14px;padding:14px 16px;margin-top:10px;font-size:15.5px}
+.chapters{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:10px}
+.chapters button{min-height:44px;padding:0;border-radius:10px;font-size:14px}
+.chapters button.d{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.chapters button.n::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--oxd);margin-left:2px}
+.chapters button[aria-pressed=true]{outline:2px solid var(--oxd)}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.book{text-align:left;display:block;padding:10px 12px;border-radius:12px;min-height:64px}
+.book small{display:block;color:var(--mute);font-size:12.5px;margin-bottom:6px}
+.book .bar{height:6px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.badge{border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center;background:var(--bg)}
+.badge svg{width:54px;height:54px}.badge b{display:block;font-size:14px;margin-top:6px}.badge span{font-size:12.5px;color:var(--mute)}
+.badge.off{opacity:.45;filter:grayscale(1)}
+.chat{display:grid;gap:10px;margin:14px 0}
+.msg{max-width:85%;padding:12px 14px;border-radius:16px;white-space:pre-wrap;font-size:15.5px}
+.msg.them{background:var(--bg);border:1px solid var(--line)}.msg.me{background:var(--ox);color:#fff;justify-self:end}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;z-index:50;box-shadow:0 8px 24px #0004;animation:pop .35s ease-out;max-width:90vw}
+@keyframes pop{from{opacity:0;transform:translate(-50%,10px)}}
+@media(min-width:901px){.toast{bottom:28px}}
+.morelinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.morelinks a{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:16px;background:var(--bg);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:600}
+.morelinks svg{width:26px;height:26px;fill:none;stroke:var(--oxd);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.q{margin:14px 0}.q button{display:flex;width:100%;text-align:left;justify-content:flex-start;margin:6px 0}
+.q button.right{background:var(--okbg);border-color:var(--ok)}.q button.wrong{background:var(--warnbg);border-color:var(--warn)}
+.guide{margin-top:10px}.guide h5{font-size:14px;font-weight:700;color:var(--oxd);margin:16px 0 4px}.guide p{margin:4px 0}.guide ul,.guide ol{margin:4px 0;padding-left:22px}.guide li{margin:4px 0}.ask{font-family:Spectral,Georgia,serif;font-size:19px;line-height:1.35;padding-left:12px;border-left:3px solid var(--ok)}
+table.xp{width:100%;border-collapse:collapse;font-size:14px}table.xp td{padding:5px 0;border-bottom:1px solid var(--line)}table.xp td+td{text-align:right;white-space:nowrap;padding-left:10px}
+@media(prefers-reduced-motion:reduce){.toast{animation:none}.go{transition:none}.go:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="side" id="side"></aside>
+ <main id="main"><p class="lead">Opening your study app…</p></main>
+</div>
+<nav class="tabs" id="tabs"></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+/* ---------- content ---------- */
+const CANON="Genesis 50,Exodus 40,Leviticus 27,Numbers 36,Deuteronomy 34,Joshua 24,Judges 21,Ruth 4,1 Samuel 31,2 Samuel 24,1 Kings 22,2 Kings 25,1 Chronicles 29,2 Chronicles 36,Ezra 10,Nehemiah 13,Esther 10,Job 42,Psalms 150,Proverbs 31,Ecclesiastes 12,Song of Songs 8,Isaiah 66,Jeremiah 52,Lamentations 5,Ezekiel 48,Daniel 12,Hosea 14,Joel 3,Amos 9,Obadiah 1,Jonah 4,Micah 7,Nahum 3,Habakkuk 3,Zephaniah 3,Haggai 2,Zechariah 14,Malachi 4,Matthew 28,Mark 16,Luke 24,John 21,Acts 28,Romans 16,1 Corinthians 16,2 Corinthians 13,Galatians 6,Ephesians 6,Philippians 4,Colossians 4,1 Thessalonians 5,2 Thessalonians 3,1 Timothy 6,2 Timothy 4,Titus 3,Philemon 1,Hebrews 13,James 5,1 Peter 5,2 Peter 3,1 John 5,2 John 1,3 John 1,Jude 1,Revelation 22".split(",").map(s=>{const i=s.lastIndexOf(" ");return[s.slice(0,i),+s.slice(i+1)]});
+const NCH=Object.fromEntries(CANON);
+const FIRST="Mark,John,Genesis,Exodus,Romans,Galatians,Luke,Acts,Isaiah,Matthew,Hebrews,Leviticus,Numbers,Deuteronomy,Joshua,Judges,Ruth,1 Samuel,2 Samuel,1 Kings,2 Kings,Psalms,Proverbs".split(",");
+const ORDER=FIRST.concat(CANON.map(c=>c[0]).filter(b=>!FIRST.includes(b)));
+const CH=[];for(const b of ORDER)for(let c=1;c<=NCH[b];c++)CH.push([b,c]);
+const START={};CH.forEach(([b,c],i)=>{if(c===1)START[b]=i});
+const SECT=[["Mark, John","Who Jesus is; John is the clearest book on his deity",["Mark","John"]],["Genesis, Exodus","Creation, the fall, Abraham, Passover: the roots of everything",["Genesis","Exodus"]],["Romans, Galatians","How we are saved: grace, faith, the law",["Romans","Galatians"]],["Luke, Acts","The life of Jesus and the early church; key for history arguments",["Luke","Acts"]],["Isaiah","Prophecies of the Messiah (Isaiah 7, 9, 53)",["Isaiah"]],["Matthew, Hebrews","Jesus fulfilling the Old Testament; Jesus as High Priest",["Matthew","Hebrews"]],["Leviticus to 2 Kings","The law, the covenant, Israel's history",FIRST.slice(11,21)],["Psalms, Proverbs","Worship and wisdom; Psalms 2, 22, 110 are messianic",["Psalms","Proverbs"]],["Everything else","Prophets, letters, Revelation",ORDER.slice(23)]];
+const PHASES=[{n:1,name:"Bible foundations",from:1,to:6},{n:2,name:"Core doctrine",from:4,to:9},{n:3,name:"Everyday evangelism",from:7,to:12},{n:4,name:"Islam",from:13,to:24},{n:5,name:"Judaism, then others",from:13,to:36}];
+const VG={"The gospel":"Romans 3:23|Romans 6:23|Romans 5:8|Romans 10:9–10|John 3:16|John 14:6|Ephesians 2:8–9|1 Corinthians 15:3–4|2 Corinthians 5:21","Deity of Jesus":"John 1:1|John 1:14|John 8:58|John 10:30|John 20:28|Colossians 1:15–17|Colossians 2:9|Philippians 2:5–11|Hebrews 1:3|Hebrews 1:8|Titus 2:13|Mark 2:5–10|Mark 14:61–62","Trinity":"Matthew 28:19|2 Corinthians 13:14|Deuteronomy 6:4|Isaiah 48:16|Acts 5:3–4|John 14:16–17","Cross and resurrection":"Isaiah 53:5–6|Mark 10:45|1 Corinthians 15:14–17|Acts 2:32|Luke 24:39","Scripture":"2 Timothy 3:16|Isaiah 40:8|Matthew 24:35|2 Peter 1:21","Messianic prophecy":"Genesis 3:15|Isaiah 7:14|Isaiah 9:6|Micah 5:2|Psalm 22:16–18|Daniel 7:13–14|Daniel 9:24–26|Zechariah 12:10","How to speak":"1 Peter 3:15|Colossians 4:5–6|2 Timothy 2:24–26|Jude 3","Living it":"Galatians 2:20|Romans 12:1–2|Matthew 5:44|John 13:35"};
+const TOPICS=[
+ {g:"Foundations",ph:1,items:[["Bible Project overview of the book you're reading","Watch before you start each new book",""],["Jordan Peterson: Genesis lecture series","Meaning and psychology of the stories; get doctrine from Scripture",""],["The gospel in 3 minutes, from memory","Month 6 check: explain it with references",""],["The main point of every book","Month 6 check: name it for each of the 66 books",""]]},
+ {g:"Core doctrine",ph:2,items:[["Trinity","One God, three Persons; not three gods, not one Person wearing masks","Matt 28:19; John 1:1–3; Gen 1:26; Isa 48:16"],["Deity of Christ","Jesus claimed to be God, did what only God does, accepted worship","John 8:58 + Ex 3:14; Mark 2:5–10; Mark 14:62 + Dan 7:13"],["Sin and salvation","Why good works can't save, and why God doesn't forgive without a cross","Rom 3:10–26; Heb 9:22; Eph 2:8–9"],["The crucifixion","Jesus really died on the cross","Mark 15; 1 Cor 15:3–8; Tacitus, Josephus"],["The resurrection","Minimal facts: death, empty tomb, appearances, Paul and James","1 Cor 15; Acts 2; Luke 24"],["Reliability of the Bible","The New Testament was not corrupted","Isa 40:8; Matt 24:35; manuscripts"]]},
+ {g:"Common objections",ph:3,items:[["How can a good God allow suffering?","","Romans 8:18–28; Lewis, The Problem of Pain"],["The Bible was changed over time","","Manuscript evidence; Dan Wallace"],["All religions lead to God","","John 14:6; Acts 4:12"],["Science disproved God","","Origin of the universe; fine-tuning; Lennox"],["Jesus never claimed to be God","","Your core doctrine passages"],["Why would God send people to hell?","","Justice and choice; Romans 1–2"],["Christians are hypocrites","","Agree honestly, then point to Jesus"],["I'm a good person","","Ten Commandments; Romans 3:23"],["Miracles are impossible","","If God exists, miracles are possible"],["The Bible contradicts itself","","Read the example in context"]]},
+ {g:"Islam",ph:4,items:[["The Islamic Dilemma","Quran affirms Torah and Gospel; either way Islam has a problem","Quran 5:43–47, 5:68, 10:94, 6:115"],["Was the Bible corrupted?","No evidence; nobody can change God's words","Quran 6:34, 18:27"],["The crucifixion (Quran 4:157)","One verse against the historical evidence","Quran 4:157"],["Tawhid vs. the Trinity","The Quran misunderstands the Trinity","Quran 5:73, 5:116"],["Is Jesus God? (with Muslims)","Start with what the Gospels say about him","Deity-of-Christ verses"],["Muhammad as prophet","Test by Deuteronomy 13 and 18","Deut 18:20–22; Sira, hadith"],["Preservation of the Quran","Uthman's burning of copies, variant readings","Bukhari 4987; Sana'a manuscripts"]]},
+ {g:"Judaism",ph:5,items:[["Isaiah 52:13–53:12","Is the Servant Israel or the Messiah?",""],["Daniel 9:24–27","Messiah comes before the Temple falls in 70 AD",""],["Psalm 22 and Psalm 110","",""],["Zechariah 12:10 and Genesis 49:10","",""],["\"Isaiah 53 is about Israel\"","Jewish objection",""],["\"Jesus didn't bring world peace\"","Jewish objection",""],["\"The Trinity breaks the Shema\"","Jewish objection","Deut 6:4"],["\"Jesus abolished the Law\"","Jewish objection","Matt 5:17"]]}];
+const BOOKS=[["Mere Christianity","C.S. Lewis",2],["The Case for Christ","Lee Strobel",2],["Putting Jesus in His Place","Bowman and Komoszewski",2],["The Case for the Resurrection of Jesus","Habermas and Licona",2],["The Forgotten Trinity","James White",2],["Tactics","Greg Koukl",3],["The Problem of Pain","C.S. Lewis",3],["Can Science Explain Everything?","John Lennox",3],["The Clear Quran (translation)","Mustafa Khattab",4],["Seeking Allah, Finding Jesus","Nabeel Qureshi",4],["What Every Christian Needs to Know About the Qur'an","James White",4],["Answering Jewish Objections to Jesus","Michael Brown",5],["The Jewish Gospels","Daniel Boyarin",5],["Jesus Among Other Gods","Ravi Zacharias",5],["On Guard","William Lane Craig",5],["We Who Wrestle with God","Jordan Peterson",1]];
+const ST=["Not started","Learning","Can explain","Can defend"],QV=["Not checked","Accurate","Out of context","Misquoted"],BS=["To read","Reading","Done"];
+const RH=[["p","Pray"],["r","Read"],["m","Memorize"],["s","Study"]];
+const INT=[1,1,2,4,8,16,32,64,128];
+const LEVELS=["Seeker","Listener","Reader","Student","Disciple","Witness","Defender","Apologist","Scholar","Teacher","Elder","Pillar"];
+const OPP={muslim:"a knowledgeable Muslim who studies comparative religion",jew:"an educated Jewish friend who knows the Tanakh and rabbinic answers",atheist:"a thoughtful atheist skeptic",friend:"a curious, non-religious friend asking honest questions"};
+const OPPN={muslim:"A knowledgeable Muslim",jew:"A Jewish friend who knows the Tanakh",atheist:"An atheist skeptic",friend:"A curious non-religious friend"};
+const ICON={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',bible:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M12 6.5v5M9.5 8.5h5"/>',verses:'<rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/><path d="M7 11h6M7 15h4"/>',study:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',spar:'<path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2h-6v-2"/>',log:'<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>',library:'<path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="M16 5l3.5-1 2.5 15-3.5 1z"/>',journal:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
+const NAV=[["home","Today"],["bible","Bible"],["verses","Verses"],["study","Study"],["spar","Debate practice"],["log","Conversations"],["library","Books"],["journal","Journal"],["profile","Progress"]];
+const TABBAR=["home","bible","verses","study","more"];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
+const pad=n=>String(n).padStart(2,"0");
+const ds=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const pd=s=>{const[a,b,c]=String(s).split("-").map(Number);return new Date(a,b-1,c)};
+const today=()=>ds(new Date());
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const nice=(s,y)=>pd(s).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",...(y?{year:"numeric"}:{})});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clone=o=>JSON.parse(JSON.stringify(o||{}));
+const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^#{1,4}\s*(.+)$/gm,"<b>$1</b>").replace(/^\s*[-*]\s+/gm,"• ");
+const words=t=>String(t||"").toLowerCase().replace(/[^\p{L}\p{N}\s']/gu," ").split(/\s+/).filter(Boolean);
+function lcs(a,b){const m=Array(b.length+1).fill(0);for(const x of a){let p=0;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=x===b[j-1]?p+1:Math.max(m[j],m[j-1]);p=t}}return m[b.length]}
+const hint=t=>String(t||"").split(/\s+/).map(w=>{const m=w.match(/^([^\p{L}\p{N}]*)([\p{L}\p{N}])(.*?)([^\p{L}\p{N}]*)$/u);return m?m[1]+m[2]+"_".repeat(Math.min(6,m[3].length))+m[4]:w}).join(" ");
+const gw=ref=>`https://www.biblegateway.com/passage/?search=${encodeURIComponent(String(ref).replace(/–/g,"-"))}&version=${encodeURIComponent(set0().tr||"ESV")}`;
+const chName=i=>CH[i][0]+" "+CH[i][1];
+
+/* ---------- exact links and study guides ---------- */
+const BPX={Genesis:[[1,"genesis-1-11"],[12,"genesis-12-50"]],Exodus:[[1,"exodus-1-18"],[19,"exodus-19-40"]],"1 Kings":[[1,"kings"]],"2 Kings":[[1,"kings"]],"1 Chronicles":[[1,"chronicles"]],"2 Chronicles":[[1,"chronicles"]],Ezra:[[1,"ezra-nehemiah"]],Nehemiah:[[1,"ezra-nehemiah"]],"Song of Songs":[[1,"song-songs"]],Isaiah:[[1,"isaiah-1-39"],[40,"isaiah-40-66"]],Ezekiel:[[1,"ezekiel-1-33"],[34,"ezekiel-34-48"]],Matthew:[[1,"matthew-1-13"],[14,"matthew-14-28"]],Luke:[[1,"luke-1-9"],[10,"luke-10-24"]],John:[[1,"john-1-12"],[13,"john-13-21"]],Acts:[[1,"acts-1-12"],[13,"acts-13-28"]],Romans:[[1,"romans-1-4"],[5,"romans-5-16"]],"1 John":[[1,"1-3-john"]],"2 John":[[1,"1-3-john"]],"3 John":[[1,"1-3-john"]],Revelation:[[1,"revelation-1-11"],[12,"revelation-12-22"]]};
+function bp(book,ch){const parts=BPX[book]||[[1,book.toLowerCase().replace(/ /g,"-")]];let k=0;parts.forEach((p,i)=>{if(ch>=p[0])k=i});const p=parts[k],next=parts[k+1],multi=parts.length>1;
+ return{url:"https://bibleproject.com/videos/"+p[1]+"/",start:p[0],label:`Bible Project overview of ${book}${multi?`, part ${k+1} (chapters ${p[0]}–${next?next[0]-1:NCH[book]})`:""}`}}
+function refUrl(r){r=String(r).replace(/–/g,"-").trim();let m=r.match(/^Quran (\d+):([\d-]+)$/);if(m)return`https://quran.com/${m[1]}/${m[2]}`;m=r.match(/^Bukhari (\d+)$/);if(m)return`https://sunnah.com/bukhari:${m[1]}`;return gw(r)}
+const refChips=l=>`<div class="row" style="margin-top:6px">${l.map(r=>`<a class="btn sm" href="${refUrl(r)}" target="_blank" rel="noopener">${esc(r)} ↗</a>`).join("")}</div>`;
+const SUM={Genesis:"God creates a good world; people rebel; God promises to bless all nations through Abraham's family.",Exodus:"God rescues Israel from slavery, makes a covenant at Sinai and comes to live among them in the tabernacle.",Leviticus:"How a holy God can live among sinful people: sacrifices, priests and holiness.",Numbers:"Israel's unbelief in the wilderness, and God's faithfulness in bringing a new generation to the edge of the land.",Deuteronomy:"Moses' last speeches: love God with all your heart and keep the covenant in the land.",Joshua:"God gives Israel the promised land as Joshua leads them in faithfulness.",Judges:"Israel's cycle of sin, oppression and rescue shows the need for a faithful king.",Ruth:"A foreign widow's loyalty and Boaz's kindness lead to King David's family line.","1 Samuel":"Israel asks for a king; Saul fails, and God chooses David.","2 Samuel":"David's reign, God's promise of an everlasting dynasty (chapter 7), and David's sin and its cost.","1 Kings":"Solomon's glory and temple, then a divided kingdom drifting into idolatry; Elijah confronts Baal.","2 Kings":"Both kingdoms decline through idolatry until Israel falls to Assyria and Judah to Babylon.","1 Chronicles":"Israel's story retold for returning exiles, centred on David, worship and the temple.","2 Chronicles":"Judah's kings judged by their faithfulness to God, ending with the hope of return.",Ezra:"Exiles return to rebuild the temple and recommit to God's law.",Nehemiah:"Jerusalem's walls rebuilt and the people renewed in the covenant, though they keep failing.",Esther:"God, never named, quietly saves his people from destruction in Persia.",Job:"A righteous man suffers; God's wisdom is beyond ours and worthy of trust.",Psalms:"Israel's songbook of praise and lament, pointing to the coming messianic king.",Proverbs:"The fear of the Lord is the beginning of wisdom for everyday life.",Ecclesiastes:"Life 'under the sun' is fleeting; fear God and keep his commands.","Song of Songs":"A celebration of faithful love between a man and a woman.",Isaiah:"God judges Israel's sin but promises a suffering servant and a new creation.",Jeremiah:"The weeping prophet warns of exile and promises a new covenant (chapter 31).",Lamentations:"Grief over Jerusalem's fall, holding on to God's faithfulness (3:22–23).",Ezekiel:"God's glory leaves the temple in judgment, with a promise of new hearts and his return.",Daniel:"Faithfulness in exile; God rules the nations and gives the kingdom to the Son of Man.",Hosea:"Hosea's marriage to an unfaithful wife pictures God's faithful love for unfaithful Israel.",Joel:"A locust plague warns of the day of the Lord and promises the outpoured Spirit.",Amos:"God's justice against oppression of the poor and empty religion.",Obadiah:"Judgment on Edom for its pride and betrayal of Israel.",Jonah:"A reluctant prophet learns God's mercy reaches even Israel's enemies.",Micah:"God requires justice, mercy and humility, and promises a ruler from Bethlehem (5:2).",Nahum:"Judgment on Nineveh and comfort for God's people.",Habakkuk:"A prophet wrestles with God over evil and learns the righteous live by faith.",Zephaniah:"The day of the Lord brings judgment, then joyful restoration.",Haggai:"Returned exiles are called to rebuild the temple and put God first.",Zechariah:"Visions of restoration and a humble king who is pierced (9:9, 12:10).",Malachi:"God calls a careless people back and promises a messenger before the Lord comes.",Matthew:"Jesus is the Messiah, son of David, who fulfils the Hebrew Scriptures and brings the kingdom of heaven.",Mark:"Jesus is the Son of God who came to serve and give his life as a ransom (10:45).",Luke:"A careful historical account of Jesus, the Saviour for everyone, especially the poor and outsiders.",John:"Jesus is the eternal Word made flesh; believe in him and have life (20:31).",Acts:"The risen Jesus sends the Spirit, and the gospel spreads from Jerusalem to Rome.",Romans:"All have sinned, and all are made right with God by grace through faith in Christ.","1 Corinthians":"Paul corrects a divided church: the cross, love and the resurrection (chapter 15).","2 Corinthians":"True ministry shows God's power through human weakness.",Galatians:"We are made right with God by faith in Christ, not by works of the law.",Ephesians:"God unites Jews and Gentiles in Christ as one new people saved by grace.",Philippians:"Joy in Christ in every circumstance, and the humility of Christ (2:5–11).",Colossians:"Christ is supreme over all creation; in him the fullness of God dwells (1:15–20).","1 Thessalonians":"Live holy lives in hope of Jesus' return.","2 Thessalonians":"Stand firm and keep working while you wait for the day of the Lord.","1 Timothy":"How to lead a healthy church and guard sound teaching.","2 Timothy":"Paul's last letter: guard the gospel, endure suffering, preach the word.",Titus:"Sound teaching produces good works and godly leaders.",Philemon:"Paul asks a master to welcome back his runaway slave as a brother in Christ.",Hebrews:"Jesus is greater than angels, Moses and the priests; his sacrifice is once for all.",James:"Genuine faith shows itself in action.","1 Peter":"Hope and holiness for Christians suffering as exiles.","2 Peter":"Grow in grace, reject false teachers, and expect the Lord's return.","1 John":"Assurance of eternal life through believing in Jesus, obeying God and loving one another.","2 John":"Walk in truth and love; don't welcome teachers who deny Christ came in the flesh.","3 John":"Support faithful workers for the truth and reject proud leaders.",Jude:"Contend for the faith against false teachers (verse 3).",Revelation:"Jesus, the slain Lamb, defeats evil and makes all things new."};
+/* guide: [what it means, points to learn, key references, "when someone pushes back", a question to ask them, resources] */
+const GUIDE={
+"Bible Project overview of the book you're reading":["Short animated videos (about 8 minutes) that show the structure and main idea of each book. Watching one before you read gives you a map, so the chapters make sense as you go.",["Watch once all the way through, then a second time pausing to note the outline","Write the book's main idea in one sentence","Write two things to look out for as you read"],[],null,null,"bp"],
+"Jordan Peterson: Genesis lecture series":["A 2017 lecture series on the stories of Genesis (creation, Cain and Abel, Noah, Abraham) and what they say about human nature and meaning. Use it alongside your own reading of Genesis. He is helpful on meaning, but get your doctrine (who Jesus is, how we are saved) from Scripture.",["Watch about 15 minutes at a time, not the whole lecture","Write down one insight that helps you understand the text","Check it against what Genesis actually says: does the text support it?"],["Genesis 1","Genesis 3"],null,null,[["Lecture 1: Introduction to the Idea of God (YouTube)","https://www.youtube.com/watch?v=f-wWBGo6a2w"],["The full Genesis series (Daily Wire)","https://www.dailywire.com/show/biblical-series-genesis"]]],
+"The gospel in 3 minutes, from memory":["Being able to explain the gospel clearly, with references, in about 3 minutes. Use four headings: God, Sin, Jesus, Response.",["God: he is holy and made us to know him","Sin: everyone has sinned (Romans 3:23) and sin's wage is death (Romans 6:23)","Jesus: died for sinners and rose again (Romans 5:8; 1 Corinthians 15:3–4; 2 Corinthians 5:21)","Response: trust and confess him as Lord, saved by grace, not works (Romans 10:9–10; Ephesians 2:8–9; John 14:6)"],["Romans 3:23","Romans 6:23","Romans 5:8","1 Corinthians 15:3-4","2 Corinthians 5:21","Romans 10:9-10","Ephesians 2:8-9"],null,null,"timer"],
+"The main point of every book":["By month 6 you should be able to say the main idea of each of the 66 books in one sentence. Practise 5 books a day below: write your own summary, check it against the answer, and mark the ones you know.",[],[],null,null,"drill"],
+"Trinity":["There is one God (Deuteronomy 6:4) who eternally exists as three distinct Persons: Father, Son and Holy Spirit. Each is fully God. It is not three gods, and not one Person wearing three masks.",["One 'what' (one divine being), three 'whos' (three Persons)","Each Person is called God: the Father (John 6:27), the Son (John 1:1; 20:28), the Spirit (Acts 5:3–4)","The Persons are distinct: they speak to and about each other (Matthew 3:16–17; John 14:16–17)","Two errors to avoid: three separate gods, and one Person switching roles (modalism)"],["Deuteronomy 6:4","Matthew 28:19","Matthew 3:16-17","John 1:1-3","Acts 5:3-4","2 Corinthians 13:14","Genesis 1:26"],"\"The word Trinity isn't in the Bible.\" Neither is the word 'monotheism' or 'tawhid'. The word is a summary of what the texts teach: one God, three Persons, each fully God.","\"What do you think Christians actually mean by the Trinity?\"",[["Bible Project: the Holy Spirit (video)","https://bibleproject.com/videos/holy-spirit/"]]],
+"Deity of Christ":["Jesus claimed to be God, did what only God can do, and accepted worship. A helpful memory aid is HANDS: Jesus shares God's Honours, Attributes, Names, Deeds and Seat (from Putting Jesus in His Place).",["Claims: 'Before Abraham was, I am' (John 8:58, echoing Exodus 3:14); the Son of Man on the clouds (Mark 14:61–62 with Daniel 7:13–14)","Deeds: he forgives sins against God (Mark 2:5–10)","Worship: Thomas calls him 'my Lord and my God' and Jesus accepts it (John 20:28)","His listeners understood: they tried to stone him or charged him with blasphemy (John 8:59; 10:33; Mark 14:63–64)"],["John 8:58","Exodus 3:14","Mark 2:5-10","Mark 14:61-64","Daniel 7:13-14","John 20:28","Colossians 2:9","Hebrews 1:8"],"\"Jesus never said 'I am God, worship me'.\" He made the claim in Jewish terms that his audience understood, which is why they accused him of blasphemy.","\"What would Jesus have to say for you to accept he claimed to be God?\"",[]],
+"Sin and salvation":["Everyone has sinned and cannot earn God's favour by good works. God, who is just, does not ignore sin; in Jesus he takes the penalty himself, so he is both just and the one who forgives.",["All have sinned (Romans 3:23); the wage of sin is death (Romans 6:23)","Saved by grace through faith, not works (Ephesians 2:8–9; Galatians 2:16)","Justice is satisfied at the cross: God is 'just and the justifier' (Romans 3:25–26)","God himself pays the cost (2 Corinthians 5:21)"],["Romans 3:10-26","Romans 6:23","Ephesians 2:8-9","Hebrews 9:22","2 Corinthians 5:21"],"\"Why can't God just forgive without a cross?\" A judge who ignores crime isn't good. Real forgiveness always costs the one who forgives; at the cross God bears that cost himself.","\"If you were God, what would you do about evil?\"",[]],
+"The crucifixion":["That Jesus died by Roman crucifixion is one of the most certain facts of ancient history, accepted by nearly all historians, Christian or not.",["All four Gospels report it","Paul passes on an early creed about his death and burial, dated by scholars to within a few years of the event (1 Corinthians 15:3–5)","Non-Christian sources mention it: the Roman historian Tacitus (Annals 15.44) and the Jewish historian Josephus (Antiquities 18.3)","Roman soldiers were experts at execution; the spear wound confirms death (John 19:33–34)"],["Mark 15","1 Corinthians 15:3-8","John 19:31-37","Mark 8:31"],"\"He didn't really die\" (the swoon theory or Quran 4:157). The earliest sources, friendly and hostile, all report his death. A half-dead man could not convince anyone he had conquered death.","\"What evidence from the first century suggests he didn't die?\"",[]],
+"The resurrection":["The 'minimal facts' approach uses only facts that almost all scholars accept, even sceptical ones, and asks what best explains them.",["1. Jesus died by crucifixion","2. His disciples sincerely believed he appeared to them alive","3. Paul, a persecutor of the church, became a follower after an appearance","4. James, Jesus' sceptical brother, became a follower","5. (Widely accepted) The tomb was empty","Alternatives fail: hallucinations don't happen to groups and enemies; a stolen body doesn't explain the appearances or Paul"],["1 Corinthians 15:1-20","Acts 2:22-32","Luke 24:36-43","Galatians 1:18-19"],"\"The disciples hallucinated.\" Hallucinations are private, not shared by groups, and they wouldn't convert an enemy like Paul or a sceptic like James.","\"What do you think best explains these facts?\"",[["Habermas: the historical case for the resurrection (Bible Hub)","https://biblehub.com/library/habermas/Evidence_for_the_Historical_Jesus/4_Believing_that_Jesus_Rose_from_the_Dead.htm"],["Stand to Reason: where the minimal facts come from","https://str.org/w/where-did-these-minimal-facts-about-the-resurrection-come-from-"]]],
+"Reliability of the Bible":["The New Testament we have today is what was originally written. There are thousands of early manuscripts, far more than for any other ancient book, and they let scholars reconstruct the original with great confidence.",["Over 5,000 Greek manuscripts of the New Testament, some within about a century of the originals","Most differences between copies are spelling or word order; no core belief depends on a disputed reading","The Dead Sea Scrolls (copied about 1,000 years before the next oldest Hebrew copies) show Isaiah was copied faithfully","God promises to preserve his word (Isaiah 40:8)"],["Isaiah 40:8","Matthew 24:35","2 Timothy 3:16","2 Peter 1:21"],"\"The Bible was changed.\" Ask when, by whom, and which manuscripts show the change. Copies spread across many countries early, so no one could change them all.","\"When do you think it was changed, and what was the original?\"",[]],
+"How can a good God allow suffering?":["The question: if God is good and all-powerful, why is there evil and suffering? Answer with care: often the person is hurting, so listen first.",["Love needs real freedom, and freedom makes moral evil possible","God can bring good out of suffering (Genesis 50:20; Romans 8:28)","At the cross God entered our suffering himself","Without God there is no objective standard to call anything evil","God promises final justice and to wipe away every tear (Revelation 21:4)"],["Romans 8:18-28","Genesis 50:20","2 Corinthians 4:17","Revelation 21:4"],null,"\"Where does your standard of good and evil come from?\"",[]],
+"The Bible was changed over time":["The claim that the Bible was corrupted or rewritten. The manuscript evidence shows the opposite.",["Thousands of manuscripts let scholars compare copies and find the original wording","Most variants are spelling and word order","No core doctrine depends on a disputed reading","The Dead Sea Scrolls show the Old Testament was copied faithfully for 1,000 years"],["Isaiah 40:8","Matthew 24:35","1 Peter 1:24-25"],null,"\"When was it changed, and which manuscripts show it?\"",[]],
+"All religions lead to God":["The idea that every religion is a path to the same God. The religions themselves disagree on the most basic questions, so they can't all be true.",["Islam says Jesus wasn't crucified; Christianity says he died and rose: both can't be true","Jesus claimed to be the only way (John 14:6; Acts 4:12)","Being sincere doesn't make a belief true","The question is which one is true, not which one feels right"],["John 14:6","Acts 4:12","1 Timothy 2:5"],null,"\"What do you mean by 'God' when you say that?\"",[]],
+"Science disproved God":["The claim that science has replaced or disproved belief in God.",["Science explains how nature works, not why anything exists at all","The universe had a beginning, which points to a cause outside it","The physical constants are finely tuned for life","Many founders of modern science were believers: Newton, Kepler, Boyle"],["Genesis 1:1","Psalm 19:1","Romans 1:20"],null,"\"Which scientific discovery do you think disproves God?\"",[]],
+"Jesus never claimed to be God":["The claim that Jesus was only a teacher or prophet and never said he was divine. Use your Deity of Christ passages.",["'Before Abraham was, I am' (John 8:58)","He forgave sins against God (Mark 2:5–10)","He claimed to be the Son of Man of Daniel 7 (Mark 14:61–64)","He accepted worship (John 20:28; Matthew 14:33)"],["John 8:58","Mark 2:5-10","Mark 14:61-64","John 20:28","Matthew 14:33"],null,"\"What would he need to have said for you to accept it?\"",[]],
+"Why would God send people to hell?":["The question of how a loving God can judge people.",["God is just, and a good judge deals with evil","Hell is ultimately separation from God, which people choose when they reject him","God doesn't want anyone to perish (2 Peter 3:9) and provided rescue at his own cost","Judgment is fair and proportionate (Luke 12:47–48)"],["2 Peter 3:9","John 3:16-18","Romans 1:18-20","Luke 12:47-48"],null,"\"Should God do anything about evil?\"",[]],
+"Christians are hypocrites":["The objection that Christians don't live what they preach. Start by agreeing honestly.",["Yes, Christians fail; the church is a hospital for sinners, not a museum of saints","Jesus himself condemned hypocrisy (Matthew 23)","Judge Christianity by Christ, not by Christians"],["Matthew 23:27-28","Romans 3:23","1 Timothy 1:15"],null,"\"Have you looked at Jesus himself, apart from his followers?\"",[]],
+"I'm a good person":["The belief that being good enough earns a place with God.",["Good compared to whom? God's standard is perfection (Matthew 5:48)","Walk through a few commandments: lying, stealing, lust (Matthew 5:28)","Breaking one law makes us lawbreakers (James 2:10)","We need grace, not a better score (Ephesians 2:8–9)"],["Romans 3:23","Matthew 5:48","James 2:10","Ephesians 2:8-9"],null,"\"Have you ever told a lie? What does that make someone?\"",[]],
+"Miracles are impossible":["The claim that miracles can't happen, so the Bible's miracle accounts must be false.",["If God exists, miracles are possible","Ruling them out first assumes the conclusion before looking at the evidence","So look at the evidence, starting with the resurrection"],["1 Corinthians 15:14-17","Luke 1:37"],null,"\"Are you ruling out God before looking at the evidence?\"",[]],
+"The Bible contradicts itself":["The claim that the Bible is full of contradictions.",["Ask for the specific passage and read it in context together","Most are different perspectives: one writer mentioning one angel doesn't mean there was only one","Ancient writers summarised and arranged by theme","Small differences show independent witnesses, not copying"],["Matthew 28:1-7","Mark 16:1-8","Luke 24:1-10"],null,"\"Which contradiction do you have in mind? Let's read it together.\"",[]],
+"The Islamic Dilemma":["The Quran tells Christians to judge by the Gospel (5:47) and says the Torah and Gospel contain guidance and light (5:44–46). If those books were preserved, Islam contradicts them on Jesus' death and deity, so Islam is false. If they were corrupted, the Quran is wrong to point to them and to say no one can change God's words (6:115). Either way Islam has a problem.",["In Muhammad's time Christians had the same Bible we have; complete manuscripts from the 300s survive, such as Codex Sinaiticus","Quran 5:47: the people of the Gospel should judge by what Allah revealed in it","Quran 10:94: Muhammad is told to ask those who read the scripture before him","Learn the Muslim reply: 'the original Injil was lost'. Ask for evidence of when and where"],["Quran 5:43-47","Quran 5:68","Quran 10:94","Quran 6:115"],"\"The Gospel the Quran means was lost; today's Bible isn't it.\" Then why does the Quran tell Christians of Muhammad's day to judge by the Gospel they had?","\"Which Gospel did Christians have in Muhammad's day?\"",[]],
+"Was the Bible corrupted?":["The Muslim claim (tahrif) that Jews and Christians changed their scriptures.",["The Quran says no one can change God's words (6:34; 18:27)","Manuscripts from before Muhammad match today's Bible","No early source says when, where or how it was changed","Some early Muslim scholars held that the corruption was of interpretation, not of the text"],["Quran 6:34","Quran 18:27","Isaiah 40:8"],null,"\"Was the Bible corrupted before or after Muhammad? What's the evidence?\"",[]],
+"The crucifixion (Quran 4:157)":["Quran 4:157 says Jesus was not killed or crucified, 'but it was made to appear so'. This one verse, written about 600 years later, stands against all first-century evidence.",["Jesus predicted his own death (Mark 8:31)","The earliest sources, friendly and hostile, report it (1 Corinthians 15:3–5; Tacitus; Josephus)","If God made someone else look like Jesus, God deceived the disciples and started Christianity by mistake"],["Quran 4:157","Mark 8:31","1 Corinthians 15:3-5"],"\"Allah saved Jesus from the cross out of love.\" Jesus said he came to give his life (Mark 10:45); the cross was the plan, not a defeat.","\"How would a source 600 years later know better than eyewitnesses?\"",[]],
+"Tawhid vs. the Trinity":["Tawhid is Islam's teaching of God's absolute oneness. The Quran's criticisms describe a view Christians don't hold.",["Quran 5:116 asks if Jesus told people to worship him and his mother as gods; Christians have never believed Mary is part of the Trinity","Quran 5:73 rejects 'God is the third of three'; Christians agree there are not three gods","Christians also believe in one God (Deuteronomy 6:4; Mark 12:29)"],["Quran 5:73","Quran 5:116","Quran 4:171","Mark 12:29"],null,"\"Does the Quran describe what Christians actually believe?\"",[]],
+"Is Jesus God? (with Muslims)":["Muslims honour Jesus as Messiah, born of a virgin, and a word from God (Quran 3:45; 4:171). Start there, with respect, then show what the earliest sources say about him.",["Begin with common ground: the virgin birth, the miracles, the title Messiah","Show his claims in the Gospels (John 8:58; Mark 2:5–10; John 20:28)","Ask which source is more reliable: first-century eyewitness accounts or a book written 600 years later"],["Quran 3:45","Quran 4:171","John 8:58","Mark 2:5-10","John 20:28"],null,"\"What do you think the 'Word of God' means when the Quran calls Jesus that?\"",[]],
+"Muhammad as prophet":["The Bible gives tests for a true prophet. Apply them carefully and respectfully.",["A prophet's predictions must come true (Deuteronomy 18:20–22)","A prophet who leads people away from the God already revealed is false (Deuteronomy 13:1–5; Galatians 1:8)","A true spirit confesses Jesus came in the flesh (1 John 4:1–3)","Muslims point to 'a prophet like Moses' (Deuteronomy 18:15–18); the New Testament applies it to Jesus (Acts 3:22)"],["Deuteronomy 18:15-22","Deuteronomy 13:1-5","1 John 4:1-3","Acts 3:22"],null,"\"How do you test whether someone is a true prophet?\"",[]],
+"Preservation of the Quran":["Muslims often say the Quran was perfectly preserved letter for letter. Islamic sources themselves describe a more complicated history.",["Sahih al-Bukhari 4987: Caliph Uthman had a standard copy made, sent it to the provinces and ordered other copies burned","There are different recognised readings (qira'at) such as Hafs and Warsh","The Sana'a manuscript has an older text underneath with differences","Learn the Muslim reply about the 'seven ahruf' (modes of recitation) so you aren't surprised"],["Bukhari 4987"],null,"\"Why did Uthman need to burn other copies?\"",[]],
+"Isaiah 52:13–53:12":["The suffering servant: someone innocent suffers and dies for the sins of others, then lives and is exalted.",["He is pierced and crushed for our sins (53:5–6)","He dies and is buried (53:8–9), yet lives on (53:10–11)","He is innocent (53:9), unlike sinful Israel described in Isaiah 1:4","An early Aramaic paraphrase, Targum Jonathan, calls the servant 'the Messiah' at 52:13"],["Isaiah 52:13-53:12","Isaiah 1:4","Acts 8:30-35"],null,"\"Who do you think Isaiah is talking about here?\"",[]],
+"Daniel 9:24–27":["Daniel's prophecy says an Anointed One is 'cut off' before the city and the sanctuary are destroyed. The Second Temple was destroyed in AD 70, so the Messiah had to come before then.",["Read 9:26 carefully: 'cut off' then 'destroy the city and the sanctuary'","The temple fell in AD 70","Jesus came and died before that"],["Daniel 9:24-27","Luke 19:41-44"],null,"\"If the Messiah had to come before AD 70, who could it be?\"",[]],
+"Psalm 22 and Psalm 110":["Two psalms the New Testament applies to Jesus: Psalm 22 describes a suffering righteous one; Psalm 110 describes a divine king and priest.",["Psalm 22 opens with Jesus' cry from the cross (22:1) and describes casting lots for clothes (22:18; John 19:24)","Be honest: the Hebrew of 22:16 ('pierced' or 'like a lion') is debated","Psalm 110:1: David calls the Messiah 'my Lord' (Matthew 22:41–46)","Psalm 110:4: a priest forever like Melchizedek (Hebrews 7)"],["Psalm 22","Psalm 110","Matthew 22:41-46","John 19:23-24"],null,"\"Why would David call his own descendant 'my Lord'?\"",[]],
+"Zechariah 12:10 and Genesis 49:10":["Two Old Testament clues to the Messiah: a pierced one, and the timing of the sceptre leaving Judah.",["Zechariah 12:10: God speaks of 'me, whom they have pierced'; John 19:37 applies it to Jesus","Genesis 49:10: the sceptre will not depart from Judah until the one it belongs to comes","Judah's self-rule ended around the time of Jesus"],["Zechariah 12:10","John 19:37","Genesis 49:10"],null,"\"Who is the 'me' who is pierced in Zechariah 12:10?\"",[]],
+"\"Isaiah 53 is about Israel\"":["The common Jewish reading (made popular by Rashi in the 11th century) is that the servant is the nation of Israel.",["The servant is innocent (53:9) and suffers for 'my people' (53:8), Isaiah's people, Israel, so he is distinct from Israel","In Isaiah 49:5–6 the servant restores Israel, so he can't be Israel","Earlier Jewish sources read it as the Messiah"],["Isaiah 53:8-9","Isaiah 49:5-6"],null,"\"How can the servant suffer for Israel if he is Israel?\"",[]],
+"\"Jesus didn't bring world peace\"":["The objection that the Messiah should have brought peace and rebuilt the temple, and Jesus didn't.",["The Hebrew Bible shows the Messiah both suffering (Isaiah 53) and reigning (Isaiah 9:6–7)","Zechariah shows a humble king on a donkey (9:9) and a reigning king (14:9)","Jesus came first to suffer; he returns to reign"],["Isaiah 53","Isaiah 9:6-7","Zechariah 9:9","Zechariah 14:9"],null,"\"How do you fit the suffering servant and the reigning king together?\"",[]],
+"\"The Trinity breaks the Shema\"":["The Shema (Deuteronomy 6:4) says the LORD is one. The objection is that the Trinity denies this.",["'One' (echad) can mean a compound unity: man and wife become 'one flesh' (Genesis 2:24)","The Hebrew Bible itself shows plurality in God: Genesis 1:26; the Angel of the LORD who is God (Exodus 3:2–6); Isaiah 48:16; Daniel 7:13–14","Christians affirm the Shema (Mark 12:29)"],["Deuteronomy 6:4","Genesis 2:24","Genesis 1:26","Exodus 3:2-6","Isaiah 48:16","Daniel 7:13-14"],null,"\"Who is the Angel of the LORD who speaks as God?\"",[]],
+"\"Jesus abolished the Law\"":["The objection that Jesus did away with God's eternal law.",["Jesus said he came to fulfil the Law, not abolish it (Matthew 5:17)","The prophets promised a new covenant (Jeremiah 31:31–34)","The sacrifices pointed forward to his once-for-all sacrifice (Hebrews 8–10)"],["Matthew 5:17-18","Jeremiah 31:31-34","Hebrews 8:6-13"],null,"\"What did Jeremiah mean by a new covenant?\"",[]]};
+
+/* ---------- storage ---------- */
+let UID=null,sb=null,chan=null,deferredInstall=null,authMsg="",S={},col=null,mode="local",loaded=false,pending=false,AI=null,DL=null,DESK=null,DESK_API=null,loadedOnce=false;
+const LK="trajectory-v1",CK="trajectory-cache";
+
+const T={},W={};
+function cacheSave(){try{localStorage.setItem(mode==="db"?CK+"-"+UID:LK,JSON.stringify(S))}catch(e){}}
+const busy=()=>Object.keys(T).length>0||Object.values(W).some(w=>w.busy||w.dirty);
+let syncMsg="";
+function syncUI(msg){if(msg!==undefined)syncMsg=msg;const h=syncMsg?esc(syncMsg):busy()?'<span class="dot busy"></span>Saving…':mode==="db"?'<span class="dot"></span>Saved to your account':'<span class="dot"></span>Saved on this device';for(const s of["#sync","#sync2"]){const el=$(s);if(el)el.innerHTML=h}}
+function persist(id){clearTimeout(T[id]);delete T[id];cacheSave();if(!col){syncUI("");return}const w=W[id]||(W[id]={busy:false,dirty:false});w.dirty=true;syncUI("");if(w.busy)return;(async()=>{w.busy=true;while(w.dirty){w.dirty=false;const o=S[id];try{o===undefined?await sbDel(id):await sbSet(id,o)}catch(e){if(e&&e.code==="unavailable"){syncUI("Offline: saved on this device, will sync when you reconnect");await new Promise(r=>setTimeout(r,4000+Math.random()*2000));w.dirty=true;continue}w.busy=false;syncUI(e&&e.code==="quota_exceeded"?"Storage is full: delete some old items":"Couldn't save to your account. Your text is kept on this device.");return}}w.busy=false;syncUI("")})()}
+function schedule(id,ms){clearTimeout(T[id]);T[id]=setTimeout(()=>persist(id),ms);syncUI("")}
+function edit(id,fn,o={}){const v=clone(S[id]);fn(v);S[id]=v;schedule(id,o.delay??0);if(!o.silent)render()}
+function del(id){delete S[id];schedule(id,0);render()}
+function flush(){for(const id of Object.keys(T))persist(id)}
+addEventListener("pagehide",flush);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
+const of=k=>Object.entries(S).filter(([id])=>id.startsWith(k+"-")).map(([id,v])=>({...v,id}));
+const set0=()=>S.settings||{};
+const pace=()=>+set0().pace||7;
+
+/* ---------- derived ---------- */
+const mid=s=>"m-"+s.slice(0,7);
+const day=s=>((S[mid(s)]||{}).d||{})[s.slice(8)]||{};
+function dayEdit(s,fn,o){edit(mid(s),m=>{m.d=m.d||{};const d=m.d[s.slice(8)]||{};fn(d);m.d[s.slice(8)]=d},o)}
+const dayScore=s=>RH.filter(r=>day(s)[r[0]]).length;
+function streak(){let n=0,s=today();if(!dayScore(s))s=addD(s,-1);while(dayScore(s)){n++;s=addD(s,-1)}return n}
+function bestStreak(){const a=[];for(const[id,m]of Object.entries(S))if(id.startsWith("m-"))for(const[d,v]of Object.entries(m.d||{}))if(RH.some(r=>v[r[0]]))a.push(id.slice(2)+"-"+d);a.sort();let b=0,c=0,prev=null;for(const s of a){c=prev&&diff(prev,s)===1?c+1:1;b=Math.max(b,c);prev=s}return b}
+function place(){const st=set0().start;if(!st)return null;const d=Math.max(0,diff(st,today()));return{day:d+1,week:Math.floor(d/7)+1,month:Math.floor(d/30.44)+1}}
+const activePh=m=>PHASES.filter(p=>m>=p.from&&m<=p.to);
+const rd=()=>(S.rd&&S.rd.done)||"";
+const isDone=i=>rd()[i]==="1";
+const doneCount=()=>(rd().match(/1/g)||[]).length;
+const bookCount=b=>{let k=0;for(let c=0;c<NCH[b];c++)if(isDone(START[b]+c))k++;return k};
+const bookDone=b=>bookCount(b)===NCH[b];
+function setCh(i,v){edit("rd",r=>{const s=(r.done||"").padEnd(CH.length,"0");r.done=s.slice(0,i)+(v?"1":"0")+s.slice(i+1)},{silent:true});dayEdit(today(),d=>{d.ch=(d.ch||[]).filter(x=>x!==i);if(v)d.ch.push(i)},{silent:true})}
+function todayChapters(){const got=(day(today()).ch||[]).slice(),out=got.slice(),want=Math.max(pace(),got.length);for(let i=0;i<CH.length&&out.length<want;i++)if(!isDone(i)&&!out.includes(i))out.push(i);return out.sort((a,b)=>a-b)}
+const noteOf=i=>{const[b,c]=CH[i];return((S["nb-"+slug(b)]||{}).ch||{})[c]||{}};
+const hasNote=i=>{const n=noteOf(i);return!!(n.a||n.b||n.c)};
+function verses(){const out=[];for(const[g,l]of Object.entries(VG))for(const r of l.split("|")){const id="v-"+slug(r);out.push({...(S[id]||{}),id,ref:r,g})}for(const v of of("v"))if(v.custom)out.push({...v,g:"My verses"});return out}
+const due=()=>verses().filter(v=>v.box>0&&v.due<=today());
+const tkey=t=>"t-"+slug(t);
+const ALLT=TOPICS.flatMap(G=>G.items.map(it=>({G,it})));
+function studyPool(){const p=place();if(!p)return[];const act=activePh(p.month).map(x=>x.n);return ALLT.filter(x=>act.includes(x.G.ph)&&((S[tkey(x.it[0])]||{}).status||0)<3)}
+function studyToday(){const pool=studyPool();if(!pool.length)return null;const pk=set0().pick;const f=pk&&pk.d===today()&&pool.find(x=>x.it[0]===pk.t);return f||pool[(place().day-1)%pool.length]}
+const weekConvs=()=>of("c").filter(c=>{const d=diff(c.date,today());return d>=0&&d<7}).length;
+function xpParts(){let rv=0,full=0,qz=0,notes=0,jr=0;
+ for(const[id,m]of Object.entries(S)){if(id.startsWith("m-"))for(const v of Object.values(m.d||{})){rv+=v.rv||0;qz+=v.qz||0;if(RH.every(r=>v[r[0]]))full++}
+  if(id.startsWith("nb-"))notes+=Object.values(m.ch||{}).filter(n=>n.a||n.b||n.c).length;
+  if(id.startsWith("jm-"))jr+=Object.values(m.d||{}).filter(e=>e.learn||e.q||e.pray).length}
+ const vs=verses(),tp=ALLT.reduce((a,x)=>a+((S[tkey(x.it[0])]||{}).status||0),0);
+ const books=BOOKS.map(b=>"b-"+slug(b[0])).concat(of("bk").map(b=>b.id)).filter(id=>(S[id]||{}).st===2).length;
+ return[["Chapters read",doneCount(),10],["Verse reviews",rv,5],["Verses mastered",vs.filter(v=>v.box>=5).length,25],["Quiz answers right",qz,3],["Topic progress steps",tp,20],["Chapter notes",notes,5],["Journal entries",jr,5],["Full days",full,20],["Conversations",of("c").length,40],["Quotes checked",of("q").filter(q=>q.v>0).length,10],["Books finished",books,50],["Debate practices",of("sp").length,15]]}
+const xp=()=>xpParts().reduce((a,[,n,w])=>a+n*w,0);
+const need=L=>75*L*(L+1);
+function level(){const x=xp();let L=0;while(x>=need(L+1))L++;const t=LEVELS[L%LEVELS.length]+(L>=LEVELS.length?" "+(Math.floor(L/LEVELS.length)+1):"");return{L:L+1,title:t,x,from:need(L),to:need(L+1)}}
+function badges(){const vs=verses(),bs=bestStreak(),m=vs.filter(v=>v.box>=5).length,parts=xpParts();
+ return[["First step","Finish one part of the daily rhythm",bs>=1],["Faithful week","7-day streak",bs>=7],["Faithful month","30-day streak",bs>=30],["Hundred days","100-day streak",bs>=100],["Gospel of Mark","Read all of Mark",bookDone("Mark")],["Beloved disciple","Read all of John",bookDone("John")],["Torah","Genesis to Deuteronomy",CANON.slice(0,5).every(c=>bookDone(c[0]))],["New Testament","Every NT chapter read",CANON.slice(39).every(c=>bookDone(c[0]))],["Whole Bible","All 1,189 chapters",doneCount()>=CH.length],["Ten verses","10 verses mastered",m>=10],["Sword ready","27 verses mastered",m>=27],["Hidden in the heart","Every core verse mastered",m>=53],["Defender","All 6 core doctrines at Can defend",TOPICS[1].items.every(it=>(S[tkey(it[0])]||{}).status>=3)],["First conversation","Logged a talk about Jesus",of("c").length>=1],["Ambassador","10 conversations logged",of("c").length>=10],["Fact checker","10 quotes checked",parts[9][1]>=10],["Into the ring","First debate practice",of("sp").length>=1],["Bookworm","3 books finished",parts[10][1]>=3]]}
+function toast(t){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
+let lastBadges=null;
+function checkBadges(){if(!loadedOnce)return;const now=badges().filter(b=>b[2]).map(b=>b[0]);if(lastBadges){const nw=now.filter(b=>!lastBadges.includes(b));if(nw.length)toast("Badge earned: "+nw.join(", "))}lastBadges=now}
+
+/* ---------- shared bits ---------- */
+function medal(on,i){const c=on?["#7a1f33","#0e7c7b","#a3471a"][i%3]:"#999";return`<svg viewBox="0 0 54 54" aria-hidden="true"><path d="M17 2h8l4 14h-8zM37 2h-8l-4 14h8z" fill="${c}" opacity=".55"/><circle cx="27" cy="33" r="17" fill="${c}"/><circle cx="27" cy="33" r="12.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><path d="M27 25l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.2-4.1 5.8-.8z" fill="#fff"/></svg>`}
+function heat(){const t=today(),end=pd(t);end.setDate(end.getDate()+(6-(end.getDay()+6)%7));const out=[];for(let i=181;i>=0;i--){const d=new Date(end);d.setDate(end.getDate()-i);const s=ds(d);out.push(s>t?`<i style="visibility:hidden"></i>`:`<i data-v="${dayScore(s)}" class="${s===t?"today":""}" title="${s}"></i>`)}return out.join("")}
+function drawTL(){const s=$("#tl svg");if(!s)return;const p=place(),W_=s.clientWidth,H=s.clientHeight;if(!W_)return;const L=8,R=W_-8,x=m=>L+(R-L)*(m-1)/36,rowH=(H-34)/5,sm=W_<520;let h="";
+ for(const y of[1,13,25,37]){h+=`<line x1="${x(y)}" x2="${x(y)}" y1="0" y2="${H-22}" style="stroke:var(--line)"/>`;if(y<37)h+=`<text x="${x(y)+4}" y="${H-6}" font-size="12" style="fill:var(--mute)">Year ${(y-1)/12+1}</text>`}
+ PHASES.forEach((ph,i)=>{const y=i*rowH+2,a=x(ph.from),b=x(ph.to+1),act=p&&p.month>=ph.from&&p.month<=ph.to,done=p&&p.month>ph.to,lbl=sm?`${ph.n}. ${ph.name.split(/[ ,]/)[0]}`:`${ph.n}. ${ph.name}`,inside=(b-a)>lbl.length*7.4+14;
+  h+=`<rect x="${a}" y="${y}" width="${b-a}" height="${rowH-6}" rx="7" style="fill:${act?"var(--oxd)":done?"var(--ok)":"var(--pg)"};stroke:var(--line)"/><text x="${inside?a+9:b+6}" y="${y+(rowH-6)/2+4.5}" font-size="13" font-weight="600" style="fill:${inside&&(act||done)?"#fff":"var(--ink)"}">${esc(lbl)}</text>`});
+ if(p){const mx=x(Math.min(37,1+(p.day-1)/30.44));h+=`<line x1="${mx}" x2="${mx}" y1="0" y2="${H-22}" style="stroke:var(--ok)" stroke-width="3"/><circle cx="${mx}" cy="${H-22}" r="5" style="fill:var(--ok)"/>`}s.innerHTML=h}
+const bind=(id,path,extra="")=>`data-b="${id}" data-p="${path}" ${extra}`;
+function noteFields(i){const[b,c]=CH[i],id="nb-"+slug(b),n=noteOf(i),p=`ch.${c}.`;return`<label for="na${i}">What does it say?</label><textarea id="na${i}" ${bind(id,p+"a")}>${esc(n.a)}</textarea><label for="nb${i}">What does it teach about God or Jesus?</label><textarea id="nb${i}" ${bind(id,p+"b")}>${esc(n.b)}</textarea><label for="nc${i}">Where could this come up in a conversation?</label><textarea id="nc${i}" ${bind(id,p+"c")}>${esc(n.c)}</textarea>`}
+const aiOut={};
+function aiBox(key){const r=aiOut[key];if(!r)return"";return`<div class="ai" aria-live="polite">${r.err?`<span class="note">${esc(r.err)}</span>`:md(r.text||"Thinking…")}</div>`}
+async function ask(key,prompt){if(!AI)return;aiOut[key]={text:""};render();try{const r=await AI(prompt,{onText:({text})=>{aiOut[key].text=text;const el=document.querySelector(`[data-ai="${key}"]`);if(el)el.innerHTML=aiBox(key)}});aiOut[key].text=r.text}catch(e){aiOut[key]={err:e&&e.code==="rate_limited"?"Claude is busy right now. Try again in a minute.":"Claude couldn't answer this time."}}soft()}
+
+/* ---------- views ---------- */
+const V={};
+V.home=()=>{const p=place();
+ if(!p)return`<div class="cover"><div><h2>Welcome to Trajectory</h2><p class="sub">Your Bible and apologetics plan, one guided day at a time. Pick the day you start; your phase, today's chapters and your verses follow from it.</p></div></div><div class="panel" style="max-width:560px;margin-top:16px"><label for="startIn">Start date</label><input type="date" id="startIn" value="${today()}"><label for="paceIn">Chapters a day</label><select id="paceIn">${[4,5,7,10].map(n=>`<option value="${n}" ${n===7?"selected":""}>${n} a day${n===7?" (whole Bible in about 6 months)":n===4?" (about 10 months)":n===10?" (about 4 months)":""}</option>`).join("")}</select><p><button class="pri" data-act="start">Begin my plan</button></p></div>`;
+ const d=day(today()),chs=todayChapters(),chDone=chs.filter(isDone).length,dn=due().length,st=studyToday(),lv=level(),pc=Math.max(.02,(lv.x-lv.from)/(lv.to-lv.from)),C=2*Math.PI*52;
+ const z=chs.at(-1),rl=chs.length?`${esc(chName(chs[0]))}${chs.length>1?(CH[z][0]===CH[chs[0]][0]?"–"+CH[z][1]:" to "+esc(chName(z))):""}<br>${chDone} of ${chs.length} read`:"Bible finished";
+ const plan=[["p","Pray","2 minutes"],["r","Read",rl],["m","Memorize",dn?`${dn} verse${dn>1?"s":""} due`:"Learn a new verse"],["s","Study",st?esc(st.it[0]):"Free study"],["x","Reflect","Journal, 2 minutes"]];
+ const allDone=RH.every(r=>d[r[0]]),started=["p","r","m","s","x"].some(k=>d[k]);
+ return`<div class="cover"><div><div class="kicker" style="color:#f3d9de">Day ${p.day} · ${esc(activePh(p.month).map(x=>"Phase "+x.n+": "+x.name).join(" · ")||"Beyond the plan")}</div><h2>${allDone?"Today is done. Well done.":new Date().getHours()<12?"Good morning. Let's begin.":"Ready for today's study?"}</h2><p class="sub">${esc(nice(today()))} · about 45 minutes</p>
+ <ul class="plan">${plan.map(([k,t,s])=>`<li class="${d[k]?"done":""}"><b>${t}</b>${s}</li>`).join("")}</ul>
+ <button class="go" data-act="go">${allDone?"Open today's session":started?"Continue today's session":"Start today's session"}</button></div>
+ <div class="ring" role="img" aria-label="Level ${lv.L}, ${esc(lv.title)}"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#ffffff2a" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*pc} ${C}"/></svg><div><span>Level</span><b>${lv.L}</b>${esc(lv.title)}</div></div></div>
+ <h3>Quick tick</h3><div class="tiles">${RH.map(([k,t])=>`<button class="tile" data-act="rh" data-k="${k}" aria-pressed="${!!d[k]}"><b>${t}</b><span>${d[k]?"Done today":"Tap when done"}</span></button>`).join("")}</div>
+ <p class="note">Busy day? Do the 10 minutes of memorization and nothing else. Consistency beats intensity.</p>
+ <div class="stats" style="margin-top:14px"><div class="stat"><b>${streak()}</b><span>day streak (best ${bestStreak()})</span></div><div class="stat"><b>${doneCount()}</b><span>of 1,189 chapters</span></div><div class="stat"><b>${verses().filter(v=>v.box>=5).length}</b><span>verses mastered</span></div><div class="stat"><b>${weekConvs()}/1</b><span>conversations this week</span></div><div class="stat"><b>${lv.x}</b><span>XP, ${lv.to-lv.x} to level ${lv.L+1}</span></div></div>
+ <div class="grid2" style="margin-top:18px"><div class="panel"><h3 style="margin-top:0">Your 3-year trajectory</h3><div class="fig" id="tl"><svg role="img" aria-label="Phase timeline"></svg></div></div><div class="panel"><h3 style="margin-top:0">Last 26 weeks</h3><div class="heat">${heat()}</div><p class="note">Each square is a day; darker means more of the rhythm done.</p>${weekTip()}</div></div>`};
+function weekTip(){const g=new Date().getDay();return`<p class="note" style="margin:0">${g===6?"Saturday: catch up on reading, and watch one debate or long video with notes.":g===0?"Sunday: church, review the week's notes, add 2–3 new memory verses.":"Once a week: one real conversation about Jesus. Log what they asked."}</p>`}
+
+/* daily session */
+let step=0;const STEPS=[["p","Pray"],["r","Read"],["m","Memorize"],["s","Study"],["x","Reflect"],["done","Finish"]];
+const jid=s=>"jm-"+s.slice(0,7);
+const jday=s=>((S[jid(s)]||{}).d||{})[s.slice(8)]||{};
+V.session=()=>{if(!place())return V.home();const d=day(today()),k=STEPS[step][0],tq="d."+today().slice(8)+".";
+ const head=`<div class="row between"><span class="kicker">${step<5?`Step ${step+1} of 5 · ${STEPS[step][1]}`:"Finished"}</span><a href="#home" class="note">Exit</a></div><div class="steps">${STEPS.slice(0,5).map((s,i)=>`<i class="${d[s[0]]?"done":i===step?"on":""}"></i>`).join("")}</div>`;
+ const nav=lbl=>`<div class="row between" style="margin-top:22px">${step?`<button data-act="back">Back</button>`:"<span></span>"}<button class="pri" data-act="next">${lbl||"Done, next step"}</button></div>`;
+ let body="";
+ if(k==="p"){const j=jday(today());body=`<h2>Begin with prayer</h2><p class="quote">"Open my eyes, that I may behold wondrous things out of your law."<br><span class="note" style="font-family:Inter">Psalm 119:18</span></p><p class="lead">You are learning about a Person, not only a subject. Ask God for understanding before you start.</p><label for="pr">Prayer requests or thoughts (saved as you type)</label><textarea id="pr" ${bind(jid(today()),tq+"pray")}>${esc(j.pray)}</textarea>${nav("I've prayed, next")}`}
+ else if(k==="r"){const chs=todayChapters(),vids=chs.filter(i=>bp(CH[i][0],CH[i][1]).start===CH[i][1]),firstOpen=chs.find(x=>!isDone(x));
+  body=`<h2>Today's reading</h2><p class="lead">${chs.length} chapters. Read with a pen: for each chapter write three short lines, then tick it as read.</p>${vids.length?`<div class="card" style="background:var(--pg)"><span class="kicker">New section today: watch first</span><div class="list" style="margin-top:8px">${vids.map(i=>{const v=bp(CH[i][0],CH[i][1]);return`<a class="btn pri" style="justify-content:flex-start" href="${v.url}" target="_blank" rel="noopener">▶ ${esc(v.label)}</a>`}).join("")}</div></div>`:""}
+  <div class="list">${chs.length?chs.map(i=>`<details class="card ${isDone(i)?"":"cur"}" data-o="ch${i}" ${i===firstOpen?"open":""}><summary><h4>${isDone(i)?"✓ ":""}${esc(chName(i))}</h4><span class="pill ${isDone(i)?"s3":hasNote(i)?"s2":""}">${isDone(i)?"Read":hasNote(i)?"Notes saved":"To read"}</span></summary>
+  <div class="row" style="margin-top:10px"><a class="btn sm" href="${gw(chName(i))}" target="_blank" rel="noopener">Read ${esc(chName(i))} online</a><a class="btn sm" href="${bp(CH[i][0],CH[i][1]).url}" target="_blank" rel="noopener">Overview video</a>${AI?`<button class="sm" data-act="explain" data-k="${i}">Explain this chapter</button>`:""}</div><div data-ai="ex${i}">${aiBox("ex"+i)}</div>${noteFields(i)}
+  <div class="readrow"><label class="chk"><input type="checkbox" data-act="ch" data-k="${i}" ${isDone(i)?"checked":""}>I've read ${esc(chName(i))}</label></div></details>`).join(""):`<p class="card">You've read the whole Bible. Start again from Settings, or use this time for study.</p>`}</div>
+  ${AI&&chs.length?`<div class="panel" style="margin-top:14px"><div class="row between"><div><h4 style="margin:0">Quiz me on today's reading</h4><p class="note" style="margin:0">5 questions from Claude. 3 XP for each right answer.</p></div><button data-act="quiz">${quiz&&quiz.d===today()&&quiz.qs?"New quiz":"Start quiz"}</button></div>${quizView()}</div>`:""}${nav()}`}
+ else if(k==="m")body=`<h2>Memorize</h2><p class="lead">Say each verse out loud before you look. Always learn the reference with the verse.</p>${verseTrainer()}${nav()}`;
+ else if(k==="s"){const st=studyToday();body=`<h2>Study</h2>${st?`<p class="lead">Today's topic, from ${esc(st.G.g)}. About 15 minutes: read or watch, then write your answer in your own words.</p>${topicCard(st.G,st.it,true)}${studyPool().length>1?`<p><button class="sm" data-act="other">Pick a different topic</button></p>`:""}`:`<p class="lead">Every topic in your current phase is at "Can defend". Use today for a debate practice, a book chapter or a long video with notes.</p><a class="btn" href="#spar">Practice a debate</a>`}${nav()}`}
+ else if(k==="x"){const j=jday(today()),p=jid(today());body=`<h2>Reflect</h2><p class="lead">Two minutes. What you write here becomes your study list and your record.</p><label for="rl">What did I learn today?</label><textarea id="rl" ${bind(p,tq+"learn")}>${esc(j.learn)}</textarea><label for="rq">A question I want answered</label><textarea id="rq" ${bind(p,tq+"q")}>${esc(j.q)}</textarea>${weekConvs()?"":`<p class="card sub">No conversation about Jesus logged this week yet. <a href="#log">Log one</a> when it happens.</p>`}${nav("Finish today")}`}
+ else{const lv=level();body=`<div class="flash"><div class="kicker">${esc(nice(today()))}</div><div class="ref">${RH.every(r=>d[r[0]])?"Today is complete":"Session saved"}</div><p class="txt" style="text-align:center">${(d.ch||[]).length} chapter${(d.ch||[]).length===1?"":"s"} read · ${d.rv||0} verse review${d.rv===1?"":"s"} · ${d.qz||0} quiz answer${d.qz===1?"":"s"} right<br>Streak: <b>${streak()} day${streak()===1?"":"s"}</b> · Level ${lv.L}, ${esc(lv.title)} · ${lv.x} XP</p><div class="bar" style="max-width:360px;margin:0 auto"><i style="width:${(lv.x-lv.from)/(lv.to-lv.from)*100}%"></i></div><p class="note">${lv.to-lv.x} XP to the next level</p><div class="row" style="justify-content:center"><a class="btn pri" href="#home">Back to today</a><a class="btn" href="#profile">See badges</a></div></div>`}
+ return`<div class="session">${head}${body}</div>`};
+
+/* verse trainer */
+let fc=null;
+function verseTrainer(){const vs=verses(),d=due();
+ if(fc){const v=vs.find(x=>x.id===fc.ids[fc.i]);if(!v){fc=null;return verseTrainer()}
+  return`<div class="flash"><div class="note">${esc(v.g)} · ${fc.i+1} of ${fc.ids.length}</div><div class="ref">${esc(v.ref)}</div>
+  ${!v.text?`<p class="note">No text saved for this verse yet. Paste it once and it is kept.</p><textarea ${bind(v.id,"text",`data-vref="${esc(v.ref)}" aria-label="Verse text"`)} placeholder="Paste ${esc(v.ref)} here"></textarea><p><a href="${gw(v.ref)}" target="_blank" rel="noopener">Open ${esc(v.ref)} on BibleGateway</a></p>`:""}
+  ${fc.stage==="hint"?`<div class="hint">${esc(hint(v.text))}</div>`:""}
+  ${fc.stage==="type"?`<label for="typed">Type it from memory</label><textarea id="typed"></textarea><p><button class="pri" data-act="check">Check</button></p>`:""}
+  ${fc.stage==="show"?`<div class="txt">${esc(v.text||"(no text saved)")}</div>${fc.score!=null?`<p><b>${Math.round(fc.score*100)}% of the words right.</b></p>`:""}<div class="row" style="justify-content:center"><button class="okb" data-act="got">I had it</button><button data-act="miss">I missed it</button></div>`:
+   `<div class="row" style="justify-content:center;margin-top:10px">${fc.stage!=="hint"&&v.text?`<button data-act="fhint">First-letter hint</button>`:""}${fc.stage!=="type"&&v.text?`<button data-act="ftype">Type it</button>`:""}<button class="pri" data-act="reveal">Show the verse</button></div>`}
+  <p><button class="sm" data-act="stopf">Stop</button></p></div>`}
+ const wk=vs.filter(v=>v.started&&diff(v.started,today())<7).length,next=vs.find(v=>!v.box);
+ return`<div class="panel"><div class="row between"><div><h4 style="margin:0">${d.length?d.length+" verse"+(d.length>1?"s":"")+" due now":"All reviews done"}</h4><p class="note" style="margin:0">${vs.filter(x=>x.box>=5).length} mastered · ${vs.filter(x=>x.box>0&&x.box<5).length} learning · ${vs.length} in your list</p></div>${d.length?`<button class="pri" data-act="review">Review now</button>`:""}</div>
+ ${next?`<div class="card" style="margin-top:12px"><div class="row between"><div><span class="kicker">${wk>=3?"You've added 3 this week. Optional:":"New verse to learn"}</span><h4>${esc(next.ref)}</h4><span class="sub">${esc(next.g)}</span></div><button data-act="vstart" data-k="${next.id}">Start learning it</button></div></div>`:""}</div>`}
+function finishCard(got){const id=fc.ids[fc.i];edit(id,v=>{const bx=got?Math.min(8,(v.box||1)+1):1;v.box=bx;v.due=addD(today(),got?INT[bx-1]:1);v.last=today();if(got&&bx===5)toast("Mastered: "+(v.ref||""))},{silent:true});dayEdit(today(),d=>{d.rv=(d.rv||0)+1;if(got)d.rvok=(d.rvok||0)+1},{silent:true});fc.i++;fc.stage="ref";fc.score=null;if(fc.i>=fc.ids.length){fc=null;if(!due().length){dayEdit(today(),d=>d.m=1,{silent:true});toast("Reviews done for today")}}render()}
+
+/* topics */
+function topicCard(G,it,open){const[t,say,src]=it,id=tkey(t),d=S[id]||{},s=d.status||0,[what,pts,refs,push,askq,res]=GUIDE[t]||["",[],[],null,null,[]];
+ const steps=G.ph>1?["Open each key passage above and read it in context","Read the points out loud until you can say them without looking","Write your answer below in 5 sentences or fewer, with at least two references","Say it out loud in 2 minutes"+(AI?", or practise it in a debate with Claude":"")]:[];
+ return`<details class="card" data-o="${id}" ${open?"open":""}><summary><span><h4>${esc(t)}</h4><span class="sub">${esc(say)}</span></span><span class="pill s${s}">${ST[s]}</span></summary>
+ <div class="guide">${what?`<h5>What it means</h5><p>${esc(what)}</p>`:""}
+ ${res==="bp"?bpBlock():res==="timer"?timerBlock():res==="drill"?drillBlock():""}
+ ${pts&&pts.length?`<h5>${G.ph>1?"Learn these points":"How to do it"}</h5><ul>${pts.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+ ${refs&&refs.length?`<h5>Key passages (tap to open the exact text)</h5>${refChips(refs)}`:""}
+ ${push?`<h5>When someone pushes back</h5><p>${esc(push)}</p>`:""}
+ ${askq?`<h5>A question to ask them</h5><p class="ask">${esc(askq)}</p>`:""}
+ ${Array.isArray(res)&&res.length?`<h5>Go deeper</h5><div class="list">${res.map(([l,u])=>`<a class="btn sm" style="justify-content:flex-start" href="${u}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>`:""}
+ ${steps.length?`<h5>Your 15 minutes</h5><ol>${steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:""}</div>
+ <label>Where I am</label><div class="row">${ST.map((x,i)=>`<button class="sm ${i===s?"pri":""}" data-act="tst" data-k="${id}" data-n="${i}">${x}</button>`).join("")}</div>
+ ${res==="drill"?"":`<label for="a${id}">${G.ph>1?'My answer: "Why do you believe that?"':"My notes"}</label><textarea id="a${id}" ${bind(id,"notes")} style="min-height:130px" placeholder="${G.ph>1?"In my own words, with references…":"What I noticed…"}">${esc(d.notes)}</textarea>`}
+ ${G.ph>1?`<label for="o${id}">The other side's best response, and my reply</label><textarea id="o${id}" ${bind(id,"opp")}>${esc(d.opp)}</textarea>`:""}
+ ${G.ph===2?`<label class="chk" style="margin-top:12px"><input type="checkbox" data-act="rec" data-k="${id}" ${d.rec?"checked":""}>Recorded myself explaining it in 2 minutes without notes</label>`:""}
+ ${AI&&G.ph>1?`<div class="row" style="margin-top:12px"><button class="sm" data-act="sparon" data-k="${esc(t)}" data-n="${G.ph}">Practise this in a debate</button><button class="sm" data-act="coach" data-k="${id}">Ask Claude to check my answer</button></div><div data-ai="co${id}">${aiBox("co"+id)}</div>`:""}</details>`}
+function curBook(){const chs=todayChapters();return chs.length?CH[chs[0]]:CH[CH.length-1]}
+function bpBlock(){const[b,c]=curBook(),v=bp(b,c),parts=BPX[b]||[[1]];return`<div class="card" style="background:var(--pg)"><span class="kicker">You're reading ${esc(b)} now</span><p style="margin:6px 0 10px">Watch this before (or while) you read it:</p><div class="list">${parts.map(pp=>{const x=bp(b,pp[0]);return`<a class="btn ${x.url===v.url?"pri":""}" style="justify-content:flex-start" href="${x.url}" target="_blank" rel="noopener">▶ ${esc(x.label)}</a>`}).join("")}<a class="btn sm" style="justify-content:flex-start" href="https://bibleproject.com/videos/collections/how-to-read-the-bible/" target="_blank" rel="noopener">Bible Project: How to Read the Bible series ↗</a></div></div>`}
+let tmr=null,tleft=180;
+function timerBlock(){const m=Math.floor(tleft/60),sec=pad(tleft%60);return`<div class="card" style="background:var(--pg)"><div class="row between"><span class="kicker">Practice timer</span><b id="tmr" style="font-family:Spectral,Georgia,serif;font-size:34px">${m}:${sec}</b></div><p class="note" style="margin:4px 0 10px">Press start and explain the gospel out loud, following the four headings below. Try to finish before the timer runs out.</p><div class="row"><button class="pri" data-act="timer">${tmr?"Stop":"Start 3 minutes"}</button><button data-act="treset">Reset</button></div></div>`}
+let reveal={};
+function drillBlock(){const D=S.drill66||{},k=D.k||{},sm=D.s||{},known=ORDER.filter(b=>k[slug(b)]).length;
+ const read=ORDER.filter(b=>bookCount(b)>0&&!k[slug(b)]),rest=ORDER.filter(b=>!read.includes(b)&&!k[slug(b)]),five=read.concat(rest).slice(0,5);
+ return`<div class="card" style="background:var(--pg)"><div class="row between"><span class="kicker">Today's 5 books</span><span class="pill ${known===66?"s3":known?"s1":""}">${known} of 66 known</span></div><div class="bar" style="margin:8px 0 6px"><i style="width:${known/66*100}%"></i></div><p class="note" style="margin:0 0 6px">Books you have already read come first. For each one: write the main point in one sentence, then check it.</p>
+ ${five.map(b=>{const sl=slug(b);return`<div class="card" style="margin-top:10px"><div class="row between"><h4>${esc(b)}</h4><span class="note">${bookCount(b)?bookCount(b)+"/"+NCH[b]+" chapters read":"Not read yet"}</span></div><label for="dr${sl}">The main point, in my words</label><textarea id="dr${sl}" style="min-height:64px" ${bind("drill66","s."+sl)}>${esc(sm[sl])}</textarea>
+ ${reveal[sl]?`<p class="ask" style="margin:10px 0">${esc(SUM[b])}</p><div class="row"><button class="sm okb" data-act="dknow" data-k="${sl}">I knew it</button><button class="sm" data-act="dnot" data-k="${sl}">Not yet</button><a class="btn sm" href="${bp(b,1).url}" target="_blank" rel="noopener">Overview video ↗</a></div>`:`<p><button class="sm" data-act="dshow" data-k="${sl}">Check my answer</button></p>`}</div>`}).join("")||`<p><b>You know all 66 books.</b></p>`}
+ <details style="margin-top:12px"><summary class="note" style="cursor:pointer">See all 66 books and their main points</summary><table class="xp" style="margin-top:8px">${ORDER.map(b=>`<tr><td><b>${esc(b)}</b><br><span class="note">${esc(SUM[b])}</span></td><td>${k[slug(b)]?"✓":""}</td></tr>`).join("")}</table></details></div>`}
+/* quiz */
+let quiz=null;
+function quizView(){if(!quiz||quiz.d!==today())return"";if(quiz.loading)return`<p class="note">Writing your quiz…</p>`;if(quiz.err)return`<p class="note">${esc(quiz.err)}</p>`;
+ const right=quiz.qs.filter((q,i)=>quiz.ans[i]===q.answer).length,doneN=Object.keys(quiz.ans).length;
+ return quiz.qs.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.q)}</b>${q.options.map((o,j)=>{const a=quiz.ans[i];const cls=a==null?"":j===q.answer?"right":j===a?"wrong":"";return`<button class="${cls}" data-act="qa" data-k="${i}" data-n="${j}" ${a!=null?"disabled":""}>${esc(o)}</button>`}).join("")}${quiz.ans[i]!=null?`<p class="note">${esc(q.why)}</p>`:""}</div>`).join("")+(doneN===quiz.qs.length?`<p><b>${right} of ${quiz.qs.length} right.</b></p>`:"")}
+
+/* other pages */
+let openBook=null,openCh=null;
+V.bible=()=>{const n=doneCount(),left=CH.length-n,fin=addD(today(),Math.ceil(left/pace()));
+ let inner="";if(openBook){const s=START[openBook];inner=`<div class="panel" style="margin-bottom:16px"><div class="row between"><h3 style="margin:0">${esc(openBook)}</h3><button class="sm" data-act="closebook">Close</button></div><p class="note">Tap a chapter to open its notes. Green means read; a dot means notes.</p><div class="chapters">${Array.from({length:NCH[openBook]},(_,c)=>`<button class="${isDone(s+c)?"d":""} ${hasNote(s+c)?"n":""}" data-act="opench" data-k="${s+c}" aria-pressed="${openCh===s+c}">${c+1}</button>`).join("")}</div>
+ ${openCh!=null&&CH[openCh][0]===openBook?`<div class="card" style="margin-top:12px"><div class="row between"><h4>${esc(chName(openCh))}</h4><span class="row"><a class="btn sm" href="${gw(chName(openCh))}" target="_blank" rel="noopener">Read online</a><a class="btn sm" href="${bp(openBook,CH[openCh][1]).url}" target="_blank" rel="noopener">Overview video</a></span></div>${noteFields(openCh)}<div class="readrow"><label class="chk"><input type="checkbox" data-act="ch" data-k="${openCh}" ${isDone(openCh)?"checked":""}>I've read ${esc(chName(openCh))}</label></div></div>`:""}</div>`}
+ return`<h2>Bible</h2><p class="lead">${n} of 1,189 chapters read. At ${pace()} a day you finish around ${esc(nice(fin,1))}. The order follows your plan: Jesus first, then the background, then the rest.</p><div class="bar" style="max-width:560px;margin-bottom:18px"><i style="width:${n/CH.length*100}%"></i></div>${inner}
+ ${SECT.map(([t,why,bks])=>{const tot=bks.reduce((a,b)=>a+NCH[b],0),dn=bks.reduce((a,b)=>a+bookCount(b),0);return`<h3>${esc(t)} <span class="pill ${dn===tot?"s3":dn?"s1":""}" style="vertical-align:middle;font-family:Inter">${dn}/${tot}</span></h3><p class="note" style="margin-top:-4px">${esc(why)}</p><div class="books">${bks.map(b=>{const k=bookCount(b);return`<button class="book" data-act="openbook" data-k="${esc(b)}"><small>${k}/${NCH[b]} chapters</small>${esc(b)}<div class="bar" style="margin-top:6px"><i style="width:${k/NCH[b]*100}%"></i></div></button>`}).join("")}</div>`}).join("")}`};
+
+V.verses=()=>{const vs=verses(),groups={};for(const v of vs)(groups[v.g]=groups[v.g]||[]).push(v);
+ return`<h2>Memory verses</h2><p class="lead">Spaced repetition: each verse you get right comes back after a longer gap (1, 2, 4, 8, 16 days and on); a miss brings it back tomorrow. Paste each verse once in the translation you memorize.</p>${verseTrainer()}
+ ${Object.entries(groups).map(([g,l])=>`<h3>${esc(g)}</h3><div class="list">${l.map(v=>{const b=v.box>=5?["Mastered","s3"]:v.box>0?["Learning","s1"]:["Not started",""];return`<details class="card" data-o="${v.id}"><summary><span><h4>${esc(v.ref)}</h4><span class="sub">${v.box>0?(v.due<=today()?"Due now":"Next review "+esc(nice(v.due))):v.text?"Text saved":"No text yet"}</span></span><span class="pill ${b[1]}">${b[0]}</span></summary><label for="t${v.id}">Verse text</label><textarea id="t${v.id}" ${bind(v.id,"text",`data-vref="${esc(v.ref)}"`)}>${esc(v.text)}</textarea><div class="row" style="margin-top:8px"><a class="btn sm" href="${gw(v.ref)}" target="_blank" rel="noopener">Look it up</a>${v.box>0?`<button class="sm" data-act="vreset" data-k="${v.id}">Start over</button>`:`<button class="sm pri" data-act="vstart" data-k="${v.id}">Start learning</button>`}${v.custom?`<button class="sm" data-act="del" data-k="${v.id}">Delete</button>`:""}</div></details>`}).join("")}</div>`).join("")}
+ <h3>Add your own verse</h3><div class="row" style="max-width:520px"><input id="newRef" placeholder="Reference, e.g. Psalm 110:1" style="flex:1"><button data-act="vadd">Add</button></div>`};
+
+V.study=()=>{const p=place();return`<h2>Study topics</h2><p class="lead">Move each topic from "Not started" to "Can defend". Write your answer in your own words, and for every argument also write the other side's best response, so nothing in a real debate surprises you.</p>
+ ${TOPICS.map(G=>{const act=p&&activePh(p.month).some(x=>x.n===G.ph);const ok=G.items.filter(i=>(S[tkey(i[0])]||{}).status>=3).length;return`<h3>Phase ${G.ph} · ${esc(G.g)} <span class="pill ${act?"s1":""}" style="vertical-align:middle;font-family:Inter">${act?"Now · ":""}${ok}/${G.items.length}</span></h3><div class="list">${G.items.map(it=>topicCard(G,it,false)).join("")}</div>`}).join("")}`};
+
+let sp=null,spPre=null;
+V.spar=()=>{const past=of("sp").sort((a,b)=>b.t-a.t);
+ if(!AI)return`<h2>Debate practice</h2><p class="lead">Debate practice, quizzes and chapter explanations use Claude, which needs an Anthropic API key in this standalone app. Ask Claude in your Apologitics project to switch them on when you're ready. Until then, you can still use the same topics in the Study tab.</p><a class="btn" href="#study">Open Study topics</a>`;
+ if(sp)return`<h2>Debate practice</h2><p class="lead">Claude plays ${esc(OPP[sp.who])}. ${sp.topic?`Topic: <b>${esc(sp.topic)}</b>. `:""}Answer with gentleness and respect (1 Peter 3:15).</p>
+ <div class="chat">${sp.msgs.slice(1).map(m=>`<div class="msg ${m.role==="user"?"me":"them"}">${esc(m.content)}</div>`).join("")}${sp.wait?`<div class="msg them" data-ai="spw">${esc(sp.partial||"…")}</div>`:""}</div>
+ ${sp.fb?`<div class="panel"><h4 style="margin:0">Coach's feedback</h4><div class="ai">${md(sp.fb)}</div></div>`:`<label for="spin">Your answer</label><textarea id="spin" ${sp.wait?"disabled":""}></textarea><div class="row" style="margin-top:8px"><button class="pri" data-act="spsend" ${sp.wait?"disabled":""}>Send</button><button data-act="spfb" ${sp.wait||sp.msgs.length<4?"disabled":""}>End and get feedback</button></div>`}
+ <p><button class="sm" data-act="spclose">Close</button></p>`;
+ const pre=spPre||{};
+ return`<h2>Debate practice</h2><p class="lead">Claude plays the other side and raises their strongest real arguments. When you're done, it coaches you on what to improve. 15 XP per session.</p>
+ <div class="panel" style="max-width:640px"><label for="spwho">Who do you want to talk with?</label><select id="spwho">${Object.entries(OPPN).map(([k,v])=>`<option value="${k}" ${pre.who===k?"selected":""}>${esc(v)}</option>`).join("")}</select>
+ <label for="sptopic">Topic</label><select id="sptopic">${TOPICS.slice(1).map(G=>`<optgroup label="${esc(G.g)}">${G.items.map(it=>`<option ${pre.topic===it[0]?"selected":""}>${esc(it[0])}</option>`).join("")}</optgroup>`).join("")}<option value="">Let them choose</option></select>
+ <p><button class="pri" data-act="spstart">Start</button></p></div>
+ ${past.length?`<h3>Past sessions</h3><div class="list">${past.map(s=>`<details class="card" data-o="${s.id}"><summary><span><h4>${esc(s.topic||"Open topic")}</h4><span class="sub">${esc(nice(s.date))} · ${esc(OPPN[s.who]||"")}</span></span><span class="pill ${s.fb?"s2":""}">${s.fb?"Feedback":"No feedback"}</span></summary><div class="chat">${(s.msgs||[]).slice(1).map(m=>`<div class="msg ${m.role==="user"?"me":"them"}">${esc(m.content)}</div>`).join("")}</div>${s.fb?`<div class="ai">${md(s.fb)}</div>`:""}<p><button class="sm" data-act="del" data-k="${s.id}">Delete</button></p></details>`).join("")}</div>`:""}`};
+
+V.log=()=>{const cs=of("c").sort((a,b)=>a.date<b.date?1:-1),qs=of("q").sort((a,b)=>b.t-a.t);
+ return`<div class="grid2"><section><h2>Conversations</h2><p class="lead">One real spiritual conversation a week. Write what they asked and what you wished you had known: that becomes your next study list.</p>
+ <form class="panel" id="cform"><label for="cd">Date</label><input type="date" id="cd" value="${today()}"><label for="cw">Who and where</label><input id="cw" placeholder="Coworker at lunch"><label for="ca">What they asked or believed</label><textarea id="ca"></textarea><label for="cx">What I wished I had known</label><textarea id="cx"></textarea><p><button class="pri">Save conversation</button></p></form>
+ <div class="list" style="margin-top:12px">${cs.map(c=>`<details class="card" data-o="${c.id}"><summary><h4>${esc(c.who||"Conversation")}</h4><span class="pill">${esc(nice(c.date))}</span></summary><label for="ca${c.id}">What they asked</label><textarea id="ca${c.id}" ${bind(c.id,"asked")}>${esc(c.asked)}</textarea><label for="cw${c.id}">What I wished I had known</label><textarea id="cw${c.id}" ${bind(c.id,"wish")}>${esc(c.wish)}</textarea><p><button class="sm" data-act="del" data-k="${c.id}">Delete</button></p></details>`).join("")||`<p class="note">No conversations logged yet.</p>`}</div></section>
+ <section><h2>Quote checks</h2><p class="lead">Never repeat a quote you haven't checked. Log each Quran, hadith or Bible reference you hear in a debate, then look it up yourself.</p>
+ <form class="panel" id="qform"><label for="qc">Claim or quote</label><textarea id="qc"></textarea><label for="qr">Reference</label><input id="qr" placeholder="Quran 4:157"><label for="qs">Heard from</label><input id="qs" placeholder="A debate video or article"><p><button class="pri">Add to check</button></p></form>
+ <div class="list" style="margin-top:12px">${qs.map(x=>`<div class="card"><div class="row between"><h4>${esc(x.ref||"No reference")}</h4><span class="pill ${x.v===1?"s3":x.v>1?"s1":""}">${QV[x.v||0]}</span></div><p style="margin:6px 0">${esc(x.claim)}</p>${x.src?`<p class="sub" style="margin:0 0 6px">${esc(x.src)}</p>`:""}<label for="qf${x.id}">What I found</label><textarea id="qf${x.id}" ${bind(x.id,"found")}>${esc(x.found)}</textarea><div class="row" style="margin-top:8px">${QV.map((l,i)=>`<button class="sm ${i===(x.v||0)?"pri":""}" data-act="qv" data-k="${x.id}" data-n="${i}">${l}</button>`).join("")}<button class="sm" data-act="del" data-k="${x.id}">Delete</button></div></div>`).join("")||`<p class="note">Nothing to check yet.</p>`}</div></section></div>`};
+
+V.library=()=>{const all=BOOKS.map(([t,a,ph])=>({id:"b-"+slug(t),t,a,ph})).concat(of("bk").map(b=>({...b,ph:0})));
+ return`<h2>Books and series</h2><p class="lead">The books from your plan, by phase. Keep notes as you read. ${all.filter(b=>(S[b.id]||{}).st===2).length} finished.</p><div class="list">${all.map(b=>{const d=S[b.id]||{},st=d.st||0;return`<details class="card" data-o="${b.id}"><summary><span><h4>${esc(b.t)}</h4><span class="sub">${esc(b.a)}${b.ph?" · Phase "+b.ph:""}</span></span><span class="pill s${st===2?3:st}">${BS[st]}</span></summary><div class="row" style="margin-top:10px">${BS.map((l,i)=>`<button class="sm ${i===st?"pri":""}" data-act="bst" data-k="${b.id}" data-n="${i}">${l}</button>`).join("")}${b.id.startsWith("bk-")?`<button class="sm" data-act="del" data-k="${b.id}">Delete</button>`:""}</div><label for="bn${b.id}">My notes</label><textarea id="bn${b.id}" ${bind(b.id,"notes")}>${esc(d.notes)}</textarea></details>`}).join("")}</div>
+ <h3>Add a book, video series or channel</h3><div class="row" style="max-width:640px"><input id="bt" placeholder="Title" style="flex:2"><input id="ba" placeholder="Author" style="flex:1"><button data-act="badd">Add</button></div>`};
+
+let jdate=null,jq="";
+V.journal=()=>{const s=jdate||today(),j=jday(s),q="d."+s.slice(8)+".";
+ const entries=[];for(const[id,m]of Object.entries(S)){if(id.startsWith("jm-"))for(const[d,e]of Object.entries(m.d||{}))if(e.learn||e.q||e.pray)entries.push({date:id.slice(3)+"-"+d,...e});
+  if(id.startsWith("nb-")){const bk=ORDER.find(x=>"nb-"+slug(x)===id)||id;for(const[c,n]of Object.entries(m.ch||{}))if(n.a||n.b||n.c)entries.push({ch:bk+" "+c,i:START[bk]+(+c)-1,...n})}}
+ const f=jq.toLowerCase(),hits=entries.filter(e=>!f||JSON.stringify(e).toLowerCase().includes(f)).sort((a,b)=>a.date&&b.date?(a.date<b.date?1:-1):a.date?-1:b.date?1:a.i-b.i);
+ return`<div class="grid2"><section><h2>Journal</h2><p class="lead">Everything saves as you type.</p><div class="panel"><label for="jd">Day</label><input type="date" id="jd" value="${s}" max="${today()}"><label for="jl">What did I learn?</label><textarea id="jl" ${bind(jid(s),q+"learn")}>${esc(j.learn)}</textarea><label for="jqq">A question I want answered</label><textarea id="jqq" ${bind(jid(s),q+"q")}>${esc(j.q)}</textarea><label for="jp">Prayer</label><textarea id="jp" ${bind(jid(s),q+"pray")}>${esc(j.pray)}</textarea></div></section>
+ <section><h2>Search everything</h2><input id="jsearch" type="search" placeholder="Search journal and chapter notes" value="${esc(jq)}" style="margin:10px 0 12px" aria-label="Search"><div class="list">${hits.slice(0,150).map(e=>e.ch?`<div class="card"><span class="kicker">Chapter note</span><h4>${esc(e.ch)}</h4>${e.a?`<p style="margin:6px 0"><b>Says:</b> ${esc(e.a)}</p>`:""}${e.b?`<p style="margin:6px 0"><b>Teaches:</b> ${esc(e.b)}</p>`:""}${e.c?`<p style="margin:6px 0"><b>Conversation:</b> ${esc(e.c)}</p>`:""}</div>`:`<div class="card"><span class="kicker">${esc(nice(e.date,1))}</span>${e.learn?`<p style="margin:6px 0"><b>Learned:</b> ${esc(e.learn)}</p>`:""}${e.q?`<p style="margin:6px 0"><b>Question:</b> ${esc(e.q)}</p>`:""}${e.pray?`<p style="margin:6px 0"><b>Prayer:</b> ${esc(e.pray)}</p>`:""}</div>`).join("")||`<p class="note">${f?"Nothing matches.":"Your journal entries and chapter notes will show here."}</p>`}</div></section></div>`};
+
+V.profile=()=>{const lv=level(),bs=badges(),parts=xpParts();
+ return`<h2>Progress</h2><div class="grid2" style="margin-top:14px"><div class="panel"><span class="kicker">Level ${lv.L}</span><h3 style="margin:4px 0 10px">${esc(lv.title)}</h3><div class="bar"><i style="width:${(lv.x-lv.from)/(lv.to-lv.from)*100}%"></i></div><p class="note">${lv.x} XP · ${lv.to-lv.x} XP to level ${lv.L+1}</p><table class="xp">${parts.map(([l,n,w])=>`<tr><td>${l}</td><td>${n} × ${w}</td><td><b>${n*w}</b></td></tr>`).join("")}</table></div>
+ <div class="panel"><h3 style="margin-top:0">Badges <span class="pill">${bs.filter(b=>b[2]).length}/${bs.length}</span></h3><div class="badges">${bs.map((b,i)=>`<div class="badge ${b[2]?"":"off"}">${medal(b[2],i)}<b>${esc(b[0])}</b><span>${esc(b[1])}</span></div>`).join("")}</div></div></div>
+ <h3>Settings</h3><div class="grid2"><div class="panel"><label for="startIn">Plan start date</label><input type="date" id="startIn" value="${esc(set0().start||today())}"><label for="paceIn">Chapters a day</label><select id="paceIn">${[3,4,5,6,7,8,10,12].map(n=>`<option ${n===pace()?"selected":""}>${n}</option>`).join("")}</select><label for="trIn">Bible translation for reading links</label><select id="trIn">${["ESV","NKJV","NIV","NASB1995","KJV","CSB"].map(t=>`<option ${t===(set0().tr||"ESV")?"selected":""}>${t}</option>`).join("")}</select><p><button class="pri" data-act="saveset">Save settings</button></p></div>
+ <div class="panel"><h4 style="margin:0">Put it on your home screen</h4>
+ <p class="sub"><b>iPhone:</b> open this page in Safari, tap Share, then Add to Home Screen.<br><b>Android:</b> open it in Chrome, tap the ⋮ menu, then Add to Home screen.<br><b>Laptop:</b> in Chrome or Edge, use the install icon in the address bar${deferredInstall?", or the button below":""}. On a Mac in Safari: File, then Add to Dock.</p>${deferredInstall?`<button class="pri" data-act="install">Install on this device</button>`:""}
+ <h4 style="margin:18px 0 0">Your records</h4><p class="sub">${mode==="db"?`Saved to your private account (${esc(userEmail)}) as you type. Your phone and laptop show the same data, and each device keeps a copy for offline use.`:"Not signed in."}</p>${mode==="db"?`<p><button class="sm" data-act="signout">Sign out</button></p>`:""}
+ <div class="row" style="margin-top:8px"><button data-act="download">Download a backup file</button><button data-act="copy">Copy backup</button></div><label for="imp">Restore: paste a backup</label><textarea id="imp"></textarea><p><button data-act="import">Restore</button></p></div></div>`};
+function localCount(){try{return Object.keys(JSON.parse(localStorage.getItem(LK)||"{}")).length}catch(e){return 0}}
+
+let recovering=false,userEmail="";
+V.login=()=>`<div style="max-width:460px;margin:6vh auto 0"><div class="cover" style="grid-template-columns:1fr"><div><h2>Trajectory</h2><p class="sub">Your Bible and apologetics study, one guided day at a time. Sign in to keep your notes private and in sync on every device.</p></div></div>
+ <form class="panel" id="lform" style="margin-top:14px"><label for="lem">Email</label><input id="lem" type="email" autocomplete="email" required><label for="lpw">Password</label><input id="lpw" type="password" autocomplete="current-password" minlength="8" required>
+ ${authMsg?`<p class="note" role="status">${esc(authMsg)}</p>`:""}<div class="row" style="margin-top:14px"><button class="pri" data-act="signin" type="button">Sign in</button><button data-act="signup" type="button">Create account</button></div><p><button class="sm" type="button" data-act="forgot" style="border:0;padding-left:0">Forgot password?</button></p></form></div>`;
+V.recover=()=>`<div style="max-width:460px;margin:6vh auto 0" class="panel"><h2>Set a new password</h2><label for="npw">New password</label><input id="npw" type="password" autocomplete="new-password" minlength="8"><p><button class="pri" data-act="setpw">Save password</button></p></div>`;
+V.more=()=>`<h2>More</h2><div class="morelinks" style="margin-top:16px">${NAV.filter(n=>!TABBAR.includes(n[0])).map(([k,l])=>`<a href="#${k}">${icon(k)}${l}</a>`).join("")}</div>`;
+
+/* ---------- render ---------- */
+const typing=()=>{const a=document.activeElement;return!!(a&&a.matches&&a.matches("textarea,input[type=text],input[type=search],input:not([type])"))};
+const route=()=>{const h=location.hash.slice(1);return V[h]?h:"home"};
+function render(){
+ if(sb&&(!UID||recovering)){$("#side").innerHTML="";$("#tabs").innerHTML="";$("#main").innerHTML=recovering&&UID?V.recover():V.login();return}
+ const t=route();
+ const cur=k=>k===t||(k==="more"&&!TABBAR.includes(t)&&t!=="session")||(k==="home"&&t==="session");
+ $("#side").innerHTML=`<div class="brand">Trajectory</div>${NAV.map(([k,l])=>`<a href="#${k}" ${cur(k)&&k!=="more"?'aria-current="page"':""}>${icon(k)}${l}</a>`).join("")}<div class="foot" id="sync"></div>`;
+ $("#tabs").innerHTML=TABBAR.map(k=>`<a href="#${k}" ${cur(k)?'aria-current="page"':""}>${icon(k)}${k==="more"?"More":NAV.find(n=>n[0]===k)[1]}</a>`).join("");
+ const open=[...document.querySelectorAll("details[data-o][open]")].map(d=>d.dataset.o),closed=[...document.querySelectorAll("details[data-o]:not([open])")].map(d=>d.dataset.o);
+ const y=scrollY;
+ $("#main").innerHTML=`<div class="topline"><span id="sync2"></span><span>${esc(nice(today()))}</span></div>`+V[t]();
+ for(const d of document.querySelectorAll("details[data-o]")){if(open.includes(d.dataset.o))d.open=true;else if(closed.includes(d.dataset.o))d.open=false}
+ scrollTo(0,y);if(t==="home")drawTL();syncUI();checkBadges();pending=false}
+function soft(){if(typing())pending=true;else render()}
+document.addEventListener("focusout",()=>{if(pending)setTimeout(()=>{if(pending&&!typing())render()},400)});
+addEventListener("hashchange",()=>{fc=null;render();scrollTo(0,0)});
+const ro=new ResizeObserver(()=>drawTL());ro.observe(document.body);
+
+/* ---------- events ---------- */
+const M=$("#main");
+M.addEventListener("input",e=>{const t=e.target;
+ if(t.dataset.b){const id=t.dataset.b,path=t.dataset.p.split("."),ref=t.dataset.vref;edit(id,o=>{if(ref&&!o.ref)o.ref=ref;let c=o;for(const k of path.slice(0,-1))c=c[k]=c[k]&&typeof c[k]==="object"?c[k]:{};c[path.at(-1)]=t.value},{silent:true,delay:700})}
+ if(t.id==="jsearch"){jq=t.value;const pos=t.selectionStart;render();const s=$("#jsearch");s.focus();try{s.setSelectionRange(pos,pos)}catch(_){}}});
+M.addEventListener("change",e=>{const t=e.target;if(t.id==="jd"){jdate=t.value||null;render()}if(t.dataset.b){persist(t.dataset.b);if(t.dataset.vref&&fc)setTimeout(render,0)}});
+M.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,k=b.dataset.k,n=+b.dataset.n;
+ if(a==="start"){const v=$("#startIn").value;if(v)edit("settings",s=>{s.start=v;s.pace=+(($("#paceIn")||{}).value)||7})}
+ else if(a==="saveset"){edit("settings",s=>{s.start=$("#startIn").value||s.start;s.pace=+$("#paceIn").value;s.tr=$("#trIn").value});toast("Settings saved")}
+ else if(a==="go"){const d=day(today());step=STEPS.findIndex(s=>!d[s[0]]);if(step<0)step=5;if(location.hash==="#session")render();else location.hash="session";scrollTo(0,0)}
+ else if(a==="next"){const k2=STEPS[step][0];if(k2==="r"){const chs=todayChapters();if(chs.length&&!chs.every(isDone)&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Not all chapters ticked. Continue anyway?";return}}dayEdit(today(),d=>d[k2]=1,{silent:true});step=Math.min(5,step+1);fc=null;render();scrollTo(0,0)}
+ else if(a==="back"){step=Math.max(0,step-1);fc=null;render();scrollTo(0,0)}
+ else if(a==="rh"){dayEdit(today(),d=>d[k]=d[k]?0:1)}
+ else if(a==="ch"){setCh(+k,b.checked);const chs=todayChapters();if(b.checked&&chs.length&&chs.every(isDone)){dayEdit(today(),d=>d.r=1,{silent:true});toast("Today's reading is done")}render()}
+ else if(a==="explain"){ask("ex"+k,`You are a careful Bible teacher helping a Christian who is studying apologetics. Explain ${chName(+k)}. Use these short sections, plain text, under 280 words: Summary (2-3 sentences); What it shows about God or Jesus; Key verses (with references); How it comes up in conversations or debates with Muslims, Jews or skeptics; One question to think about. Be accurate and do not invent quotations.`)}
+ else if(a==="quiz"){quizStart()}
+ else if(a==="qa"){if(quiz.ans[+k]!=null)return;quiz.ans[+k]=n;if(n===quiz.qs[+k].answer)dayEdit(today(),d=>d.qz=(d.qz||0)+1,{silent:true});render()}
+ else if(a==="review"){fc={ids:due().map(v=>v.id).sort(()=>Math.random()-.5),i:0,stage:"ref"};render()}
+ else if(a==="fhint"){fc.stage="hint";render()}
+ else if(a==="ftype"){fc.stage="type";render();setTimeout(()=>{const t=$("#typed");if(t)t.focus()},30)}
+ else if(a==="check"){const v=verses().find(x=>x.id===fc.ids[fc.i]),tw=words(v.text);fc.score=tw.length?lcs(words($("#typed").value),tw)/tw.length:0;fc.stage="show";render()}
+ else if(a==="reveal"){fc.stage="show";render()}
+ else if(a==="got"||a==="miss"){finishCard(a==="got")}
+ else if(a==="stopf"){fc=null;render()}
+ else if(a==="vstart"){const v=verses().find(x=>x.id===k);edit(k,o=>{o.ref=v.ref;o.box=1;o.due=today();o.started=today()},{silent:true});fc={ids:[k],i:0,stage:"ref"};render();const fl=document.querySelector(".flash");if(fl&&fl.scrollIntoView)fl.scrollIntoView({block:"center"})}
+ else if(a==="vreset"){edit(k,o=>{o.box=0;o.due=""})}
+ else if(a==="vadd"){const r=$("#newRef").value.trim();if(r)edit("v-"+slug(r),o=>{o.ref=r;o.custom=1;o.box=o.box||0})}
+ else if(a==="timer"){if(tmr){clearInterval(tmr);tmr=null;render()}else{if(tleft<=0)tleft=180;tmr=setInterval(()=>{tleft--;const el=$("#tmr");if(el)el.textContent=Math.floor(tleft/60)+":"+pad(tleft%60);if(tleft<=0){clearInterval(tmr);tmr=null;toast("Time's up. How did you do?");render()}},1000);render()}}
+ else if(a==="treset"){clearInterval(tmr);tmr=null;tleft=180;render()}
+ else if(a==="dshow"){reveal[k]=1;render()}
+ else if(a==="dknow"){edit("drill66",o=>{o.k=o.k||{};o.k[k]=1});delete reveal[k]}
+ else if(a==="dnot"){delete reveal[k];render();toast("Keep practising this one")}
+ else if(a==="tst"){edit(k,o=>o.status=n);if(n===3)toast("Ready to defend it")}
+ else if(a==="rec"){edit(k,o=>o.rec=b.checked?1:0)}
+ else if(a==="other"){const pool=studyPool(),cur=studyToday();if(pool.length>1){const i=(pool.findIndex(x=>cur&&x.it[0]===cur.it[0])+1)%pool.length;edit("settings",s=>s.pick={d:today(),t:pool[i].it[0]})}}
+ else if(a==="coach"){const d=S[k]||{},x=ALLT.find(x=>tkey(x.it[0])===k);if(!(d.notes||"").trim()){toast("Write your answer first");return}ask("co"+k,`You are a kind but honest Christian apologetics coach. A learner wrote this answer on the topic "${x.it[0]}" (key passages: ${x.it[2]||"none listed"}).\n\nTheir answer:\n"""${d.notes}"""\n\n${d.opp?`Their note on the other side's response:\n"""${d.opp}"""\n\n`:""}Give feedback in under 220 words, plain text: what is strong; what is weak or inaccurate; 2-3 verses or facts to add (accurate references only); the hardest follow-up question an opponent would ask. Do not invent quotations.`)}
+ else if(a==="sparon"){spPre={topic:k,who:n===4?"muslim":n===5?"jew":"atheist"};sp=null;location.hash="spar"}
+ else if(a==="spstart"){spStart($("#spwho").value,$("#sptopic").value)}
+ else if(a==="spsend"){const v=$("#spin").value.trim();if(v){sp.msgs.push({role:"user",content:v});spTurn()}}
+ else if(a==="spfb"){spFeedback()}
+ else if(a==="spclose"){sp=null;spPre=null;render()}
+ else if(a==="qv"){edit(k,o=>o.v=n)}
+ else if(a==="bst"){edit(k,o=>o.st=n);if(n===2)toast("Book finished: 50 XP")}
+ else if(a==="badd"){const t=$("#bt").value.trim();if(t)edit("bk-"+uid(),o=>{o.t=t;o.a=$("#ba").value.trim();o.st=0})}
+ else if(a==="del"){del(k)}
+ else if(a==="openbook"){openBook=k;openCh=null;render();scrollTo(0,0)}
+ else if(a==="closebook"){openBook=null;openCh=null;render()}
+ else if(a==="opench"){openCh=+k;render()}
+ else if(a==="copy"){navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast("Backup copied"),()=>toast("Copy was blocked by the browser"))}
+ else if(a==="download"){const u=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:"application/json"}));const l=document.createElement("a");l.href=u;l.download="trajectory-backup-"+today()+".json";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast("Backup downloaded")}
+ else if(a==="import"){try{const o=JSON.parse($("#imp").value);if(!o||typeof o!=="object"||Array.isArray(o))throw 0;let c=0;for(const[id,v]of Object.entries(o))if(v&&typeof v==="object"&&/^[a-z0-9-]+$/i.test(id)){S[id]=v;schedule(id,0);c++}$("#imp").value="";toast(c+" items restored");render()}catch(err){toast("That backup could not be read")}}
+ else if(a==="migrate"){try{const o=JSON.parse(localStorage.getItem(LK)||"{}");for(const[id,v]of Object.entries(o))if(!S[id]){S[id]=v;schedule(id,0)}localStorage.removeItem(LK);render()}catch(err){}}
+ else if(a==="install"){if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;render()})}}
+ else if(a==="signin"||a==="signup"){auth(a)}
+ else if(a==="signout"){flush();sb.auth.signOut()}
+ else if(a==="forgot"){const em=$("#lem").value.trim();if(!em){authMsg="Type your email first.";render();return}sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}).then(()=>{authMsg="Check your email for a link to set a new password.";render()})}
+ else if(a==="setpw"){const pw=$("#npw").value;if(pw.length<8){toast("Use at least 8 characters");return}sb.auth.updateUser({password:pw}).then(({error})=>{toast(error?error.message:"Password updated");if(!error){recovering=false;render()}})}
+ else if(a==="openapp"){try{DESK_API.install.open()}catch(_){}}
+});
+M.addEventListener("submit",e=>{e.preventDefault();const f=e.target.id,val=s=>$(s).value.trim();
+ if(f==="cform"){if(!val("#cw")&&!val("#ca"))return;edit("c-"+uid(),o=>Object.assign(o,{date:val("#cd")||today(),who:val("#cw"),asked:val("#ca"),wish:val("#cx")}));toast("Conversation saved: 40 XP")}
+ if(f==="qform"){if(!val("#qc")&&!val("#qr"))return;edit("q-"+uid(),o=>Object.assign(o,{t:Date.now(),claim:val("#qc"),ref:val("#qr"),src:val("#qs"),v:0}))}});
+
+/* ---------- Claude features ---------- */
+async function quizStart(){const chs=todayChapters().map(chName).join(", ");quiz={d:today(),loading:true};render();
+ try{const r=await AI.json(`Write 5 multiple-choice questions that test careful reading of these Bible chapters: ${chs}. Mix facts, meaning, and one question on how a passage is used in apologetics. Only ask what the chapters clearly answer. Return only JSON: an array of 5 objects {"q": string, "options": [4 strings], "answer": index 0-3, "why": one sentence with the verse reference}.`);
+  const qs=(Array.isArray(r)?r:(r&&r.questions)||[]).filter(q=>q&&q.q&&Array.isArray(q.options)&&q.options.length>=2).slice(0,5).map(q=>({q:String(q.q),options:q.options.map(String),answer:Math.max(0,Math.min(q.options.length-1,+q.answer||0)),why:String(q.why||"")}));if(!qs.length)throw 0;quiz={d:today(),qs,ans:{}}}
+ catch(e){quiz={d:today(),err:e&&e.code==="rate_limited"?"Claude is busy. Try again in a minute.":"The quiz couldn't be made this time. Try again."}}soft()}
+function spSystem(who,topic){return`Role-play for apologetics practice. You are ${OPP[who]}, talking with a Christian who is training to defend their faith. ${topic?`The topic is: ${topic}.`:"Choose a topic people on your side commonly raise."} Stay in character. Be respectful and sincere, and make the strongest real arguments your side makes, citing sources accurately (Quran, hadith, Tanakh, Talmud, scholars) and never inventing a quotation or reference. Keep each reply under 120 words and end with one pointed question. Do not coach or break character. Open the conversation now with your first point.`}
+async function spStart(who,topic){sp={id:"sp-"+uid(),who,topic,msgs:[{role:"user",content:spSystem(who,topic)}],wait:true,partial:""};render();await spCall()}
+async function spTurn(){sp.wait=true;sp.partial="";render();await spCall()}
+async function spCall(){const cur=sp;try{const r=await AI(cur.msgs,{cache:false,onText:({text})=>{cur.partial=text;const el=document.querySelector('[data-ai="spw"]');if(el)el.textContent=text}});cur.msgs.push({role:"assistant",content:r.text})}catch(e){cur.msgs.push({role:"assistant",content:"(Claude couldn't answer. Send your message again.)"})}cur.wait=false;spSave(cur);if(sp===cur)soft()}
+function spSave(c){S[c.id]={t:Date.now(),date:today(),who:c.who,topic:c.topic,msgs:c.msgs,fb:c.fb||""};schedule(c.id,0)}
+async function spFeedback(){const cur=sp;cur.wait=true;render();const tr=cur.msgs.slice(1).map(m=>(m.role==="user"?"CHRISTIAN: ":"OPPONENT: ")+m.content).join("\n\n");
+ try{const r=await AI(`You are an experienced, gracious Christian apologetics coach. Here is a practice conversation between a Christian learner and ${OPP[cur.who]}${cur.topic?` on "${cur.topic}"`:""}.\n\n${tr}\n\nGive feedback in under 260 words with these headings: What went well; What to improve; Verses and facts to use next time (accurate references only); Tone (judged by 1 Peter 3:15); Score out of 10.`);cur.fb=r.text}catch(e){cur.fb="Feedback couldn't be written this time."}cur.wait=false;spSave(cur);toast("Practice saved: 15 XP");if(sp===cur)render()}
+
+/* ---------- start ---------- */
+const SB_URL="https://vbxpiplvzxkunnqcnxna.supabase.co",SB_KEY="sb_publishable_P6mbf4C9EtOe_5lhawDiJw_x-iI5K6I";
+const keep=k=>T[k]||(W[k]&&(W[k].busy||W[k].dirty));
+const errCode=e=>!e?"x":/fetch|network|Load failed|timeout/i.test(e.message||"")?"unavailable":e.code==="PGRST301"||e.status===401?"revoked":"x";
+async function sbSet(id,o){const{error}=await sb.from("docs").upsert({user_id:UID,id,data:o,updated_at:new Date().toISOString()});if(error)throw{code:errCode(error),message:error.message}}
+async function sbDel(id){const{error}=await sb.from("docs").delete().eq("user_id",UID).eq("id",id);if(error)throw{code:errCode(error),message:error.message}}
+async function auth(kind){const em=$("#lem").value.trim(),pw=$("#lpw").value;if(!em||pw.length<8){authMsg="Enter your email and a password of at least 8 characters.";render();return}
+ authMsg=kind==="signup"?"Creating your account…":"Signing in…";render();
+ let r=kind==="signup"?await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email:em,password:pw});
+ if(!r.error&&kind==="signup"&&!r.data.session)r=await sb.auth.signInWithPassword({email:em,password:pw});
+ if(r.error){authMsg=/invalid login/i.test(r.error.message)?"That email and password don't match. Try again, or create an account.":/already registered/i.test(r.error.message)?"That email already has an account. Sign in instead.":r.error.message;render()}else authMsg=""}
+async function loadAll(){let all=[],from=0;for(;;){const{data,error}=await sb.from("docs").select("id,data").order("id").range(from,from+999);if(error){syncUI("Can't reach your account: showing this device's copy");return}all=all.concat(data);if(data.length<1000)break;from+=1000}
+ const o={};for(const r of all)o[r.id]=keep(r.id)?S[r.id]:r.data;for(const k of Object.keys(S))if(!(k in o)&&keep(k))o[k]=S[k];
+ const changed=JSON.stringify(o)!==JSON.stringify(S);S=o;loaded=true;cacheSave();syncUI("");if(!loadedOnce){loadedOnce=true;lastBadges=null;render()}else if(changed)soft()}
+async function setUser(sess){const id=sess&&sess.user?sess.user.id:null;if(id===UID)return;if(chan){sb.removeChannel(chan);chan=null}
+ UID=id;userEmail=sess&&sess.user?sess.user.email||"":"";loaded=false;loadedOnce=false;lastBadges=null;
+ if(!UID){S={};col=null;mode="local";render();return}
+ col=true;mode="db";try{S=JSON.parse(localStorage.getItem(CK+"-"+UID)||"{}")||{}}catch(e){S={}}render();
+ await loadAll();
+ chan=sb.channel("docs-"+UID).on("postgres_changes",{event:"*",schema:"public",table:"docs",filter:"user_id=eq."+UID},p=>{const r=(p.new&&p.new.id)?p.new:p.old;if(!r||!r.id||keep(r.id))return;if(p.eventType==="DELETE"){if(!(r.id in S))return;delete S[r.id]}else{if(JSON.stringify(S[r.id])===JSON.stringify(p.new.data))return;S[r.id]=p.new.data}cacheSave();soft()}).subscribe()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&UID)loadAll()});
+addEventListener("online",()=>{if(UID){for(const id of Object.keys(W))if(!W[id].busy)persist(id);loadAll()}});
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;if(route()==="profile")soft()});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+M.addEventListener("submit",e=>{if(e.target.id==="lform"){e.preventDefault();auth("signin")}});
+(async()=>{
+ if(!window.supabase){try{const k=Object.keys(localStorage).find(k=>k.startsWith(CK+"-"));if(k){S=JSON.parse(localStorage.getItem(k))||{};}}catch(e){}mode="local";loadedOnce=true;render();syncUI("Offline: showing this device's copy (read only until you reconnect)");return}
+ sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ sb.auth.onAuthStateChange((ev,sess)=>{if(ev==="PASSWORD_RECOVERY"){recovering=true}setTimeout(()=>setUser(sess),0)});
+ const{data}=await sb.auth.getSession();await setUser(data.session);if(!data.session)render();
+})();
+}
+</script>
+</body>
+</html>
