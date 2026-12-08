@@ -1,5 +1,5 @@
 # Trajectory
 
-A personal Bible and apologetics study app: a guided daily session (pray, read, memorize, study, reflect), a reading plan through the whole Bible, spaced-repetition memory verses, study guides, a journal and progress tracking.
+Personal Bible and apologetics study app. Static site on GitHub Pages, data in Supabase.
 
-It runs as a static site on GitHub Pages. Sign-in and notes are stored in Supabase, private to each account (row-level security). Only this code is public; no one's notes are in this repository.
+Bible text: the Berean Standard Bible (BSB), which is in the public domain (berean.bible/licensing.htm). One file per book in `bible/` (01 = Genesis … 66 = Revelation), converted from the USFM files at github.com/usfm-bible/examples.bsb. Footnotes are left out.
