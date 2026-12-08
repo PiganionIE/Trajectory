@@ -83,7 +83,7 @@ input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;b
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-height:46px;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}input[type=date]::-webkit-datetime-edit{padding:0}
 select{text-overflow:ellipsis}
 .scripture{font-family:Spectral,Georgia,serif;font-size:var(--bfs,18px);line-height:1.65;margin:12px 0 4px}.scripture p{margin:0 0 .6em}.scripture .bq1{margin:0;padding-left:1.2em;text-indent:-1.2em}.scripture .bq2{margin:0;padding-left:2.4em;text-indent:-1.2em}.scripture .bq1+.bp,.scripture .bq2+.bp{margin-top:.6em}.scripture sup{font-family:Inter,system-ui,sans-serif;font-size:.6em;font-weight:700;color:var(--oxd);margin-right:3px;vertical-align:.5em}.scripture .bh{font-family:Inter,system-ui,sans-serif;font-size:15px;font-weight:700;margin:1.1em 0 .1em}.scripture .bh:first-child{margin-top:0}.scripture .bref{font-size:.72em;color:var(--mute);font-style:italic;margin-bottom:.4em}.scripture .bd{font-style:italic;color:var(--mute);margin-bottom:.4em}.bcopy{font-family:Inter,system-ui,sans-serif;font-size:12px;color:var(--mute);margin-top:10px!important}
-.reader{margin-top:12px}.reader .scripture{font-size:var(--bfs)}.rsel{margin-top:12px}.rsel select{flex:1;min-width:0}.rnav{margin-top:14px}.vsrc{font-size:12px;color:var(--mute);margin:4px 0 0}
+.reader{margin-top:12px}.reader .scripture{font-size:var(--bfs)}.rsel{margin-top:12px}.rsel select{flex:1;min-width:0}.rnav{margin-top:14px}.scripture .xr{all:unset;cursor:pointer;color:var(--oxd);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}.scripture .vs.hl{background:light-dark(#fbeec2,#4a3b12);border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.vsrc{font-size:12px;color:var(--mute);margin:4px 0 0}
 textarea{min-height:84px;resize:vertical;line-height:1.5}
 label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px;font-weight:500}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.between{justify-content:space-between}
@@ -199,25 +199,27 @@ const BIDX={};CANON.forEach((c,i)=>BIDX[c[0]]=pad(i+1));
 const BTXT={},BWAIT={};
 function loadBook(b){if(BTXT[b])return Promise.resolve(BTXT[b]);if(!BIDX[b])return Promise.reject(new Error("book"));
  return BWAIT[b]||(BWAIT[b]=fetch("bible/"+BIDX[b]+".json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>BTXT[b]=j).finally(()=>{delete BWAIT[b]}))}
-function chapterHTML(b,c){const items=(BTXT[b]||[])[c-1];if(!items)return"";let h="",open=false;
+function chapterHTML(b,c,hl){const items=(BTXT[b]||[])[c-1];if(!items)return"";let h="",open=false,cv=0;
  const close=()=>{if(open){h+="</p>";open=false}},start=k=>{close();h+=`<p class="${k}">`;open=true};
  for(const it of items){const k=it[0];
   if(k==="s"){close();h+=`<h5 class="bh">${esc(it[1])}</h5>`}
-  else if(k==="r"){close();h+=`<div class="bref">${esc(it[1])}</div>`}
+  else if(k==="r"){close();h+=`<div class="bref">${xrefs(it[1])}</div>`}
   else if(k==="d"){close();h+=`<div class="bd">${esc(it[1])}</div>`}
   else if(k==="p")start("bp");else if(k==="q")start("bq"+it[1]);else if(k==="b")close();
-  else{if(!open)start("bp");h+=(k>0?`<sup>${k}</sup>`:"")+esc(it[1])+(k<0?"<br>":" ")}}
+  else{if(!open)start("bp");if(k>0)cv=k;h+=`<span class="vs${hl&&cv>=hl[0]&&cv<=hl[1]?" hl":""}" data-v="${cv}">`+(k>0?`<sup>${k}</sup>`:"")+esc(it[1])+"</span>"+(k<0?"<br>":" ")}}
  close();return h.replace(/<br><\/p>/g,"</p>")}
-const scrip=(b,c)=>`<div class="scripture" data-bk="${esc(b)}" data-c="${c}"><p class="note">Loading ${esc(b)} ${c}…</p></div>`;
+const BLOW={};CANON.forEach(c=>BLOW[c[0].toLowerCase()]=c[0]);BLOW.psalm="Psalms";BLOW["song of solomon"]="Song of Songs";
+function xrefs(s){return esc(s).replace(/((?:[1-3] )?[A-Za-z][A-Za-z ]*?) (\d+):(\d+)(?:[–-](\d+)|—(\d+):(\d+))?/g,(all,b,c,v1,v2,c2,v3)=>{const B=BLOW[b.toLowerCase()];if(!B||+c>NCH[B])return all;const end=v2?+v2:c2?999:+v1;return`<button class="xr" data-act="xr" data-k="${esc(B)}" data-n="${c}" data-v="${v1}-${end}">${all}</button>`})}
+const scrip=(b,c,hl)=>`<div class="scripture" data-bk="${esc(b)}" data-c="${c}"${hl?` data-hl="${hl.join("-")}"`:""}><p class="note">Loading ${esc(b)} ${c}…</p></div>`;
 function hydrate(){for(const el of document.querySelectorAll(".scripture:not([data-done])")){const d=el.closest("details");if(d&&!d.open)continue;
  const b=el.dataset.bk,c=+el.dataset.c;el.dataset.done=1;
- loadBook(b).then(()=>{el.innerHTML=chapterHTML(b,c)+`<p class="bcopy">Berean Standard Bible</p>`}).catch(()=>{delete el.dataset.done;el.innerHTML=`<p class="note">Couldn't load ${esc(b)} ${c}. Check your connection and open it again. Once a book has loaded it also works offline.</p>`})}}
+ const hl=el.dataset.hl?el.dataset.hl.split("-").map(Number):null;loadBook(b).then(()=>{el.innerHTML=chapterHTML(b,c,hl)+`<p class="bcopy">Berean Standard Bible</p>`;const f=hl&&el.querySelector(".vs.hl");if(f)setTimeout(()=>f.scrollIntoView&&f.scrollIntoView({block:"center",behavior:"smooth"}),60)}).catch(()=>{delete el.dataset.done;el.innerHTML=`<p class="note">Couldn't load ${esc(b)} ${c}. Check your connection and open it again. Once a book has loaded it also works offline.</p>`})}}
 function bookAlias(b){return b==="Psalm"?"Psalms":b==="Song of Solomon"?"Song of Songs":b}
 async function verseText(ref){let m=String(ref).replace(/[–—]/g,"-").trim().match(/^(.+?) (\d+):(\d+)(?:-(\d+))?$/);if(!m){const o=String(ref).trim().match(/^(.+?) (\d+)(?:-(\d+))?$/);if(!o||NCH[bookAlias(o[1])]!==1)return"";m=[0,o[1],"1",o[2],o[3]]}
  const b=bookAlias(m[1]),c=+m[2],v1=+m[3],v2=+(m[4]||m[3]);await loadBook(b);const items=(BTXT[b]||[])[c-1]||[];let on=false,out=[];
  for(const it of items){if(typeof it[0]!=="number")continue;if(it[0]>0)on=it[0]>=v1&&it[0]<=v2;if(on)out.push(it[1])}
  return out.join(" ").replace(/\s+/g," ").trim()}
-let rdB=null,rdC=1;
+let rdB=null,rdC=1,rdHL=null;const RST=[];
 const fsz=()=>+(localStorage.getItem("tj-fs")||19);
 const chIndex=(b,c)=>START[b]+c-1;
 
@@ -444,7 +446,7 @@ V.read=()=>{if(!rdB){const i=CH.findIndex((x,j)=>!isDone(j));[rdB,rdC]=CH[i<0?0:
  const nav=`<div class="row between rnav">${prev?`<button class="sm" data-act="rto" data-k="${esc(prev[0])}" data-n="${prev[1]}">‹ ${esc(prev[0]+" "+prev[1])}</button>`:"<span></span>"}${next?`<button class="sm" data-act="rto" data-k="${esc(next[0])}" data-n="${next[1]}">${esc(next[0]+" "+next[1])} ›</button>`:"<span></span>"}</div>`;
  return`<div class="session"><div class="row between"><h2 style="margin:0">${esc(rdB)} ${rdC}</h2><span class="row"><button class="sm" data-act="rfs" data-n="-1" aria-label="Smaller text">A−</button><button class="sm" data-act="rfs" data-n="1" aria-label="Larger text">A+</button></span></div>
  <div class="row rsel"><select id="rdBook" aria-label="Book">${CANON.map(c=>`<option ${c[0]===rdB?"selected":""}>${esc(c[0])}</option>`).join("")}</select><select id="rdCh" aria-label="Chapter">${Array.from({length:NCH[rdB]},(_,k)=>`<option value="${k+1}" ${k+1===rdC?"selected":""}>Chapter ${k+1}</option>`).join("")}</select></div>
- <div class="panel reader" style="--bfs:${fsz()}px">${scrip(rdB,rdC)}</div>
+ ${RST.length?`<button class="sm" data-act="rback" style="margin-top:12px">‹ Back to where I was</button>`:""}<div class="panel reader" style="--bfs:${fsz()}px">${scrip(rdB,rdC,rdHL)}</div>
  <div class="readrow"><label class="chk"><input type="checkbox" data-act="ch" data-k="${i}" ${isDone(i)?"checked":""}>I've read ${esc(rdB)} ${rdC}</label><a class="note" href="${gw(rdB+" "+rdC)}" target="_blank" rel="noopener">Compare in ${esc(set0().tr||"ESV")}</a></div>
  ${nav}<details class="card" data-o="rnotes" style="margin-top:14px"><summary><h4>My notes on ${esc(rdB)} ${rdC}</h4><span class="pill ${hasNote(i)?"s2":""}">${hasNote(i)?"Saved":"Empty"}</span></summary>${noteFields(i)}</details></div>`};
 V.verses=()=>{const vs=verses(),groups={};for(const v of vs)(groups[v.g]=groups[v.g]||[]).push(v);
@@ -522,7 +524,7 @@ function render(){
  scrollTo(0,y);hydrate();if(t==="home")drawTL();syncUI();checkBadges();pending=false}
 function soft(){if(typing())pending=true;else render()}
 document.addEventListener("focusout",()=>{if(pending)setTimeout(()=>{if(pending&&!typing())render()},400)});
-addEventListener("hashchange",()=>{fc=null;render();scrollTo(0,0)});
+addEventListener("hashchange",()=>{fc=null;if(location.hash!=="#read"){RST.length=0;rdHL=null}render();scrollTo(0,0)});
 const ro=new ResizeObserver(()=>drawTL());ro.observe(document.body);
 
 /* ---------- events ---------- */
@@ -530,7 +532,7 @@ const M=$("#main");
 M.addEventListener("input",e=>{const t=e.target;
  if(t.dataset.b){const id=t.dataset.b,path=t.dataset.p.split("."),ref=t.dataset.vref;edit(id,o=>{if(ref&&!o.ref)o.ref=ref;let c=o;for(const k of path.slice(0,-1))c=c[k]=c[k]&&typeof c[k]==="object"?c[k]:{};c[path.at(-1)]=t.value},{silent:true,delay:700})}
  if(t.id==="jsearch"){jq=t.value;const pos=t.selectionStart;render();const s=$("#jsearch");s.focus();try{s.setSelectionRange(pos,pos)}catch(_){}}});
-M.addEventListener("change",e=>{const t=e.target;if(t.id==="rdBook"){rdB=t.value;rdC=1;render();scrollTo(0,0);return}if(t.id==="rdCh"){rdC=+t.value;render();scrollTo(0,0);return}if(t.id==="jd"){jdate=t.value||null;render()}if(t.dataset.b){persist(t.dataset.b);if(t.dataset.vref&&fc)setTimeout(render,0)}});
+M.addEventListener("change",e=>{const t=e.target;if(t.id==="rdBook"){rdB=t.value;rdC=1;rdHL=null;render();scrollTo(0,0);return}if(t.id==="rdCh"){rdC=+t.value;rdHL=null;render();scrollTo(0,0);return}if(t.id==="jd"){jdate=t.value||null;render()}if(t.dataset.b){persist(t.dataset.b);if(t.dataset.vref&&fc)setTimeout(render,0)}});
 M.addEventListener("toggle",e=>{if(e.target.tagName==="DETAILS"&&e.target.open)hydrate()},true);
 M.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,k=b.dataset.k,n=+b.dataset.n;
  if(a==="start"){const v=$("#startIn").value;if(v)edit("settings",s=>{s.start=v;s.pace=+(($("#paceIn")||{}).value)||7})}
@@ -551,7 +553,9 @@ M.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)retu
  else if(a==="got"||a==="miss"){finishCard(a==="got")}
  else if(a==="stopf"){fc=null;render()}
  else if(a==="vstart"){const v=verses().find(x=>x.id===k);edit(k,o=>{o.ref=v.ref;o.box=1;o.due=today();o.started=today()},{silent:true});fc={ids:[k],i:0,stage:"ref"};render();const fl=document.querySelector(".flash");if(fl&&fl.scrollIntoView)fl.scrollIntoView({block:"center"})}
- else if(a==="rto"){rdB=k;rdC=n;if(location.hash==="#read"){render();scrollTo(0,0)}else location.hash="read"}
+ else if(a==="xr"){const[x,y]=b.dataset.v.split("-").map(Number),h0=location.hash||"#home";RST.push({h:h0,b:rdB,c:rdC,y:scrollY});rdB=k;rdC=n;rdHL=[x,y];if(h0==="#read"){render();scrollTo(0,0)}else location.hash="read"}
+ else if(a==="rback"){const e0=RST.pop();rdHL=null;if(!e0)return;if(e0.h==="#read"){rdB=e0.b;rdC=e0.c;render();scrollTo(0,e0.y)}else{location.hash=e0.h;setTimeout(()=>scrollTo(0,e0.y),80)}}
+ else if(a==="rto"){rdB=k;rdC=n;rdHL=null;RST.length=0;if(location.hash==="#read"){render();scrollTo(0,0)}else location.hash="read"}
  else if(a==="rfs"){localStorage.setItem("tj-fs",Math.max(14,Math.min(30,fsz()+n*2)));const r=$(".reader");if(r)r.style.setProperty("--bfs",fsz()+"px")}
  else if(a==="vreset"){edit(k,o=>{o.box=0;o.due=""})}
  else if(a==="vadd"){const r=$("#newRef").value.trim();if(r){const id="v-"+slug(r);edit(id,o=>{o.ref=r;o.custom=1;o.box=o.box||0});verseText(r).then(t=>{if(t&&!(S[id]||{}).text){edit(id,o=>{o.text=t});toast("Verse text added")}}).catch(()=>{})}}
