@@ -80,6 +80,8 @@ button:disabled{opacity:.5;cursor:default}
 .sm{min-height:36px;padding:4px 12px;font-size:14px}
 :focus-visible{outline:3px solid var(--ok);outline-offset:2px}
 input,textarea,select{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-height:46px;text-align:left}input[type=date]::-webkit-date-and-time-value{text-align:left}input[type=date]::-webkit-datetime-edit{padding:0}
+select{text-overflow:ellipsis}
 textarea{min-height:84px;resize:vertical;line-height:1.5}
 label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px;font-weight:500}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.between{justify-content:space-between}
@@ -313,7 +315,7 @@ async function ask(key,prompt){if(!AI)return;aiOut[key]={text:""};render();try{c
 /* ---------- views ---------- */
 const V={};
 V.home=()=>{const p=place();
- if(!p)return`<div class="cover"><div><h2>Welcome to Trajectory</h2><p class="sub">Your Bible and apologetics plan, one guided day at a time. Pick the day you start; your phase, today's chapters and your verses follow from it.</p></div></div><div class="panel" style="max-width:560px;margin-top:16px"><label for="startIn">Start date</label><input type="date" id="startIn" value="${today()}"><label for="paceIn">Chapters a day</label><select id="paceIn">${[4,5,7,10].map(n=>`<option value="${n}" ${n===7?"selected":""}>${n} a day${n===7?" (whole Bible in about 6 months)":n===4?" (about 10 months)":n===10?" (about 4 months)":""}</option>`).join("")}</select><p><button class="pri" data-act="start">Begin my plan</button></p></div>`;
+ if(!p)return`<div class="cover"><div><h2>Welcome to Trajectory</h2><p class="sub">Your Bible and apologetics plan, one guided day at a time. Pick the day you start; your phase, today's chapters and your verses follow from it.</p></div></div><div class="panel" style="max-width:560px;margin-top:16px"><label for="startIn">Start date</label><input type="date" id="startIn" value="${today()}"><label for="paceIn">Chapters a day</label><select id="paceIn">${[4,5,7,10].map(n=>`<option value="${n}" ${n===7?"selected":""}>${n} a day · about ${n===4?"10":n===5?"8":n===7?"6":"4"} months</option>`).join("")}</select><p><button class="pri" data-act="start">Begin my plan</button></p></div>`;
  const d=day(today()),chs=todayChapters(),chDone=chs.filter(isDone).length,dn=due().length,st=studyToday(),lv=level(),pc=Math.max(.02,(lv.x-lv.from)/(lv.to-lv.from)),C=2*Math.PI*52;
  const z=chs.at(-1),rl=chs.length?`${esc(chName(chs[0]))}${chs.length>1?(CH[z][0]===CH[chs[0]][0]?"–"+CH[z][1]:" to "+esc(chName(z))):""}<br>${chDone} of ${chs.length} read`:"Bible finished";
  const plan=[["p","Pray","2 minutes"],["r","Read",rl],["m","Memorize",dn?`${dn} verse${dn>1?"s":""} due`:"Learn a new verse"],["s","Study",st?esc(st.it[0]):"Free study"],["x","Reflect","Journal, 2 minutes"]];
