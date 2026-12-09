@@ -1,0 +1,29 @@
+name: Fetch book pictures
+on:
+  push:
+    paths: ["img/sources.txt", ".github/workflows/fetch-images.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and shrink pictures
+        run: |
+          sudo apt-get -qq install -y webp >/dev/null 2>&1 || true
+          while read n url; do
+            [ -z "$n" ] && continue
+            code=$(curl -s -L -o "/tmp/$n.png" -w "%{http_code}" "$url")
+            echo "$n $code $(stat -c%s /tmp/$n.png 2>/dev/null)"
+            if [ "$code" = "200" ]; then convert "/tmp/$n.png" -resize 1024x -quality 78 "img/$n.jpg"; fi
+          done < img/sources.txt
+          ls -la img | head -80
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img/*.jpg
+          git diff --cached --quiet || git commit -m "Add book pictures"
+          git push
