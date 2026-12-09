@@ -11,7 +11,7 @@
 <title>Trajectory</title>
 <meta name="claude:search" content="A personal Bible and apologetics study app. Each day you press Start and are guided through prayer, today's Bible chapters, memory verse practice, a study topic and a reflection, with notes saved automatically. It tracks a multi-year reading and debate-preparation plan with streaks, levels, badges, quizzes and a practice debate partner. It looks like a deep red study notebook app with a phase timeline and a day grid.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Inter:wght@400;500;600;700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, devotional, disciplined, with quiet rewards; a private study companion.
    IDEA: a bound study logbook with a ribbon: each day a guided page, each phase a chapter of the book.
@@ -139,6 +139,52 @@ details.card>summary::-webkit-details-marker{display:none}
 .guide{margin-top:10px}.guide h5{font-size:14px;font-weight:700;color:var(--oxd);margin:16px 0 4px}.guide p{margin:4px 0}.guide ul,.guide ol{margin:4px 0;padding-left:22px}.guide li{margin:4px 0}.ask{font-family:Spectral,Georgia,serif;font-size:19px;line-height:1.35;padding-left:12px;border-left:3px solid var(--ok)}
 table.xp{width:100%;border-collapse:collapse;font-size:14px}table.xp td{padding:5px 0;border-bottom:1px solid var(--line)}table.xp td+td{text-align:right;white-space:nowrap;padding-left:10px}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}.go{transition:none}.go:hover{transform:none}}
+
+/* ===== MANUSCRIPT THEME: parchment, iron-gall ink, rubric red, leather binding ===== */
+:root{--desk:light-dark(#cdb48a,#120d08);--bg:light-dark(#f4e7c9,#251b11);--pg:light-dark(#eadab3,#2f2316);--ink:light-dark(#2a1b0c,#efe0c0);--mute:light-dark(#6b5434,#b9a37c);--line:light-dark(#c4a877,#4d3b25);--ox:#8a2315;--ox2:#5e170d;--oxd:light-dark(#8a2315,#e2866b);--ok:light-dark(#3f6a3c,#9cc58f);--okbg:light-dark(#dfe0bd,#243321);--warn:light-dark(#9a5a14,#e3a560);--warnbg:light-dark(#f0dcb0,#3a2a14);--gold:light-dark(#a57a26,#d8b25e);--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");--fib:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .04' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .12 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")}
+body{font-family:"EB Garamond",Georgia,serif;font-size:17.5px;background-color:var(--desk);background-image:var(--grain),var(--fib),radial-gradient(130% 90% at 50% 0%,transparent 55%,light-dark(#8a6a3a55,#00000099))}
+h1,h2,h3,.brand,.flash .ref,.tile b,.stat b,.ring b{font-family:"IM Fell English",Georgia,serif;font-weight:400;letter-spacing:.01em}
+h2{font-size:clamp(30px,3.8vw,40px)}h3{font-size:24px}
+.kicker,.guide h5{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;font-size:16px;letter-spacing:.06em;color:var(--oxd)}
+.panel,.card,.stat,.badge,.tile,.morelinks a,.msg.them,.flash{background-color:var(--bg);background-image:var(--grain),var(--fib);border-color:var(--line);border-radius:6px;box-shadow:inset 0 0 28px light-dark(#9c7a4433,#00000066),0 2px 6px light-dark(#5a3d1622,#0006)}
+.card.cur{border:1px solid var(--oxd);box-shadow:inset 0 0 28px light-dark(#9c7a4433,#00000066),0 0 0 3px light-dark(#8a231522,#e2866b22)}
+.card h4{font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:20px}
+.flash{border:1px solid var(--oxd)}
+.quote{font-family:"IM Fell English",Georgia,serif;font-style:italic;border-left:3px double var(--oxd)}
+button,.btn{font-family:"EB Garamond",Georgia,serif;font-weight:600;font-size:16.5px;border-radius:6px;background:light-dark(#efdfba,#2e2216);border-color:var(--line);box-shadow:0 1px 0 light-dark(#fff8,#0000),0 1px 3px light-dark(#5a3d1630,#0007)}
+.pri,.msg.me{background:radial-gradient(circle at 35% 30%,#b23a24,#7d1d10 70%);border-color:#5e170d;color:#fbecd0}
+.okb{background:var(--ok);color:#f8f1dd}
+input,textarea,select{font-family:"EB Garamond",Georgia,serif;font-size:17px;border-radius:4px;background:light-dark(#fbf3df,#1d150c);border-color:var(--line);color:var(--ink)}
+textarea{background-image:repeating-linear-gradient(transparent 0 25px,light-dark(#b89a6a40,#6b553540) 25px 26px);line-height:26px;padding-top:6px}
+label,.note,.lead{font-family:"EB Garamond",Georgia,serif}label{font-style:italic;font-size:15.5px}
+.pill{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;font-size:14px;border-radius:3px;border:1px solid currentColor;background:transparent}
+.bar{background:light-dark(#d7c196,#3a2c1b);border-radius:2px;height:8px}.bar i{border-radius:2px;background:linear-gradient(90deg,var(--ok),color-mix(in srgb,var(--ok) 70%,var(--gold)))}
+.steps i{border-radius:1px;height:4px}
+.readrow{background:light-dark(#e6d3a6,#2b2015);border-radius:4px}
+/* leather binding: sidebar, home cover, tab bar */
+.side{background:#3a2313;background-image:var(--fib),radial-gradient(120% 80% at 0 0,#5a3a20,#2a180b);box-shadow:inset -6px 0 14px #0008}
+.side a{color:#e9d3a6}.side a[aria-current]{background:#f1e2c0;color:#5e170d}.brand{color:#f1d58f;text-shadow:0 1px 0 #000a}
+.cover{background:#4a2c16;background-image:var(--fib),radial-gradient(120% 140% at 100% 0%,#6e4321 0%,#4a2c16 45%,#2c180a 100%);border-radius:8px;outline:1px solid #c9a24f;outline-offset:-10px;box-shadow:inset 0 0 0 14px #0000,inset 0 0 60px #000a,0 12px 30px -10px #000a}
+.cover h2{color:#f3dc9c;text-shadow:0 1px 0 #000a}.cover .sub,.ring div{color:#e7cfa0}
+.plan li{background:#f4e7c914;border-color:#c9a24f55;color:#efdcb2;border-radius:4px}.plan li b{color:#f6e4b5;font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:17px}
+.go{font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:21px;background:radial-gradient(circle at 35% 30%,#c0432a,#8a2315 60%,#5e170d);color:#fbe9c8;border-radius:40px;border:2px solid #4a120a;box-shadow:inset 0 2px 4px #ffffff40,inset 0 -3px 6px #0006,0 6px 14px -6px #000c;text-shadow:0 1px 0 #0008}
+@media(max-width:900px){.tabs{background:light-dark(#e8d6ad,#1f160d);background-image:var(--grain);border-top:1px solid var(--line);box-shadow:0 -4px 14px light-dark(#5a3d1620,#0008)}.tabs a{font-family:"EB Garamond",Georgia,serif;font-size:13px}}
+.toast{font-family:"EB Garamond",Georgia,serif;background:#2a1b0c;color:#f4e7c9;border-radius:6px}
+/* the scroll: reader and chapter text */
+.scripture{font-family:"EB Garamond",Georgia,serif;font-size:var(--bfs,20px);line-height:1.7;color:var(--ink)}
+.scripture .bh{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;font-size:1.05em;letter-spacing:.04em;color:var(--oxd);text-align:center;margin:1.2em 0 .1em}
+.scripture .bh::before,.scripture .bh::after{content:"❦";font-size:.8em;margin:0 .5em;opacity:.7}
+.scripture .bref{text-align:center;font-size:.7em}
+.scripture sup{font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:.62em;color:var(--oxd)}
+.scripture p.dc>.vs:first-child>sup{display:none}
+.scripture p.dc::first-letter{font-family:"IM Fell English",Georgia,serif;float:left;font-size:3.6em;line-height:.82;margin:.06em .1em 0 0;padding:.06em .12em .02em;color:#f6e2b0;background:radial-gradient(circle at 35% 30%,#b23a24,#7a1c10);border:2px solid var(--gold);border-radius:3px;box-shadow:inset 0 0 0 2px #7a1c10}
+.scripture .wj{color:light-dark(#a3170a,#ff8a72)}
+.bcopy{font-family:"IM Fell English",Georgia,serif;font-style:italic;text-align:center}
+.reader{position:relative;margin:30px 4px 30px;border-radius:2px;border-left:1px solid light-dark(#b8955c,#3d2e1d);border-right:1px solid light-dark(#b8955c,#3d2e1d);background-color:light-dark(#f2e3c0,#2a1f13);background-image:var(--grain),var(--fib),linear-gradient(90deg,light-dark(#c9a46a55,#0006),transparent 8%,transparent 92%,light-dark(#c9a46a55,#0006));padding:26px clamp(18px,4vw,40px)}
+.reader::before,.reader::after{content:"";position:absolute;left:-14px;right:-14px;height:22px;border-radius:11px;background:linear-gradient(180deg,#8a5a2b,#5a3416 45%,#3a200b 70%,#6a4220);box-shadow:0 3px 6px #0007}
+.reader::before{top:-14px}.reader::after{bottom:-14px}
+.hint{font-family:"IM Fell English",Georgia,serif}.cover .kicker,.cover [class*=kick]{color:#e3c27a}
+.illum{margin:0 0 18px;text-align:center}.illum img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:3px double var(--gold);border-radius:3px;box-shadow:0 4px 14px light-dark(#5a3d1640,#000a);background:light-dark(#e6d3a6,#2b2015)}.illum figcaption{font-family:"IM Fell English",Georgia,serif;font-style:italic;font-size:.75em;color:var(--mute);margin-top:6px}
 </style>
 </head>
 <body>
@@ -203,7 +249,9 @@ const BIDX={};CANON.forEach((c,i)=>BIDX[c[0]]=pad(i+1));
 const BTXT={},BWAIT={};
 function loadBook(b){if(BTXT[b])return Promise.resolve(BTXT[b]);if(!BIDX[b])return Promise.reject(new Error("book"));
  return BWAIT[b]||(BWAIT[b]=fetch("bible/"+BIDX[b]+".json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>BTXT[b]=j).finally(()=>{delete BWAIT[b]}))}
-function chapterHTML(b,c,hl){const items=(BTXT[b]||[])[c-1];if(!items)return"";let h="",open=false,cv=0;const mk=marksOf(b,c),sl=SEL&&SEL.b===b&&SEL.c===c?SEL.vs:null;
+const ILLUM={Mark:["hf_20261209_171841_a201ef08-0f93-428e-8ea9-abab8351e70f","John the Baptist at the Jordan"],John:["hf_20261209_171843_6147b556-01b2-4f66-862d-98a10637fd84","In the beginning: light breaks into the world"]};
+const illum=b=>ILLUM[b]?`<figure class="illum"><img src="https://d8j0ntlcm91z4.cloudfront.net/user_3JxgUfGTE4XUfXTwJl8rvMd8aAH/${ILLUM[b][0]}.png" alt="${esc(ILLUM[b][1])}" loading="lazy" onerror="this.parentNode.remove()"><figcaption>${esc(ILLUM[b][1])}</figcaption></figure>`:"";
+function chapterHTML(b,c,hl){const items=(BTXT[b]||[])[c-1];if(!items)return"";let h=c===1?illum(b):"",open=false,cv=0;const mk=marksOf(b,c),sl=SEL&&SEL.b===b&&SEL.c===c?SEL.vs:null;
  const close=()=>{if(open){h+="</p>";open=false}},start=k=>{close();h+=`<p class="${k}">`;open=true};
  for(const it of items){const k=it[0];
   if(k==="s"){close();h+=`<h5 class="bh">${esc(it[1])}</h5>`}
@@ -211,7 +259,7 @@ function chapterHTML(b,c,hl){const items=(BTXT[b]||[])[c-1];if(!items)return"";l
   else if(k==="d"){close();h+=`<div class="bd">${esc(it[1])}</div>`}
   else if(k==="p")start("bp");else if(k==="q")start("bq"+it[1]);else if(k==="b")close();
   else{if(!open)start("bp");if(k>0)cv=k;h+=`<span class="vs${hl&&cv>=hl[0]&&cv<=hl[1]?" hl":""}${mk[cv]?" mk":""}${sl&&sl.has(cv)?" sel":""}" data-v="${cv}">`+(k>0?`<sup>${k}</sup>`:"")+redText(it[1],it[2])+"</span>"+(k<0?"<br>":" ")}}
- close();return h.replace(/<br><\/p>/g,"</p>")}
+ close();return h.replace(/<br><\/p>/g,"</p>").replace(/<p class="(b[pq]\d?)">(?=<span class="vs[^"]*" data-v="1"><sup>1<\/sup>)/,'<p class="$1 dc">')}
 function redText(t,r){if(!r)return esc(t);let o="",p=0;for(const[a,b]of r){o+=esc(t.slice(p,a))+`<span class="wj">${esc(t.slice(a,b))}</span>`;p=b}return o+esc(t.slice(p))}
 const BLOW={};CANON.forEach(c=>BLOW[c[0].toLowerCase()]=c[0]);BLOW.psalm="Psalms";BLOW["song of solomon"]="Song of Songs";
 function xrefs(s){return esc(s).replace(/((?:[1-3] )?[A-Za-z][A-Za-z ]*?) (\d+):(\d+)(?:[–-](\d+)|—(\d+):(\d+))?/g,(all,b,c,v1,v2,c2,v3)=>{const B=BLOW[b.toLowerCase()];if(!B||+c>NCH[B])return all;const end=v2?+v2:c2?999:+v1;return`<button class="xr" data-act="xr" data-k="${esc(B)}" data-n="${c}" data-v="${v1}-${end}">${all}</button>`})}
@@ -520,7 +568,7 @@ V.journal=()=>{const s=jdate||today(),j=jday(s),q="d."+s.slice(8)+".";
 V.profile=()=>{const lv=level(),bs=badges(),parts=xpParts();
  return`<h2>Progress</h2><div class="grid2" style="margin-top:14px"><div class="panel"><span class="kicker">Level ${lv.L}</span><h3 style="margin:4px 0 10px">${esc(lv.title)}</h3><div class="bar"><i style="width:${(lv.x-lv.from)/(lv.to-lv.from)*100}%"></i></div><p class="note">${lv.x} XP · ${lv.to-lv.x} XP to level ${lv.L+1}</p><table class="xp">${parts.map(([l,n,w])=>`<tr><td>${l}</td><td>${n} × ${w}</td><td><b>${n*w}</b></td></tr>`).join("")}</table></div>
  <div class="panel"><h3 style="margin-top:0">Badges <span class="pill">${bs.filter(b=>b[2]).length}/${bs.length}</span></h3><div class="badges">${bs.map((b,i)=>`<div class="badge ${b[2]?"":"off"}">${medal(b[2],i)}<b>${esc(b[0])}</b><span>${esc(b[1])}</span></div>`).join("")}</div></div></div>
- <h3>Settings <span class="note" style="font-family:Inter;font-weight:400">· app version 9</span></h3><div class="grid2"><div class="panel"><label for="startIn">Plan start date</label><input type="date" id="startIn" value="${esc(set0().start||today())}"><label for="paceIn">Chapters a day</label><select id="paceIn">${[3,4,5,6,7,8,10,12].map(n=>`<option ${n===pace()?"selected":""}>${n}</option>`).join("")}</select><label for="trIn">Bible translation for reading links</label><select id="trIn">${["ESV","NKJV","NIV","NASB1995","KJV","CSB"].map(t=>`<option ${t===(set0().tr||"ESV")?"selected":""}>${t}</option>`).join("")}</select><p><button class="pri" data-act="saveset">Save settings</button></p></div>
+ <h3>Settings <span class="note" style="font-family:Inter;font-weight:400">· app version 10</span></h3><div class="grid2"><div class="panel"><label for="startIn">Plan start date</label><input type="date" id="startIn" value="${esc(set0().start||today())}"><label for="paceIn">Chapters a day</label><select id="paceIn">${[3,4,5,6,7,8,10,12].map(n=>`<option ${n===pace()?"selected":""}>${n}</option>`).join("")}</select><label for="trIn">Bible translation for reading links</label><select id="trIn">${["ESV","NKJV","NIV","NASB1995","KJV","CSB"].map(t=>`<option ${t===(set0().tr||"ESV")?"selected":""}>${t}</option>`).join("")}</select><p><button class="pri" data-act="saveset">Save settings</button></p></div>
  <div class="panel"><h4 style="margin:0">Put it on your home screen</h4>
  <p class="sub"><b>iPhone:</b> open this page in Safari, tap Share, then Add to Home Screen.<br><b>Android:</b> open it in Chrome, tap the ⋮ menu, then Add to Home screen.<br><b>Laptop:</b> in Chrome or Edge, use the install icon in the address bar${deferredInstall?", or the button below":""}. On a Mac in Safari: File, then Add to Dock.</p>${deferredInstall?`<button class="pri" data-act="install">Install on this device</button>`:""}
  <h4 style="margin:18px 0 0">Your records</h4><p class="sub">${mode==="db"?`Saved to your private account (${esc(userEmail)}) as you type. Your phone and laptop show the same data, and each device keeps a copy for offline use.`:"Not signed in."}</p>${mode==="db"?`<p><button class="sm" data-act="signout">Sign out</button></p>`:""}
