@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download and shrink pictures
         run: |
-          sudo apt-get -qq install -y webp >/dev/null 2>&1 || true
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y imagemagick >/dev/null
           while read n url; do
             [ -z "$n" ] && continue
             code=$(curl -s -L -o "/tmp/$n.png" -w "%{http_code}" "$url")
