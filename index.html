@@ -11,7 +11,7 @@
 <title>Trajectory</title>
 <meta name="claude:search" content="A personal Bible and apologetics study app. Each day you press Start and are guided through prayer, today's Bible chapters, memory verse practice, a study topic and a reflection, with notes saved automatically. It tracks a multi-year reading and debate-preparation plan with streaks, levels, badges, quizzes and a practice debate partner. It looks like a deep red study notebook app with a phase timeline and a day grid.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Inter:wght@400;500;600;700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Inter:wght@400;500;600;700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@600;700;800;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, devotional, disciplined, with quiet rewards; a private study companion.
    IDEA: a bound study logbook with a ribbon: each day a guided page, each phase a chapter of the book.
@@ -225,6 +225,52 @@ label,.note,.lead{font-family:"EB Garamond",Georgia,serif}label{font-style:itali
 @media(min-width:900px){.hero2{grid-template-columns:1.1fr 1fr}.hpic{min-height:100%}.hbody{padding:20px 22px}}
 @media(prefers-reduced-motion:reduce){.pbar i{transition:none}}
 .trio b,.seal b{font-family:"EB Garamond",Georgia,serif;font-weight:500;font-variant-numeric:lining-nums}.trio b{font-size:32px}.seal b{font-size:28px}
+
+/* home v18 sunrise */
+.sun{font-family:Nunito,system-ui,sans-serif;--sc:light-dark(#ffffff,#2b211c);--st:light-dark(#3a2a20,#f6e9dc);--sm:light-dark(#8a6b5a,#c9b2a2);--sh:light-dark(#c0704a55,#0009)}
+.sun h2,.sun h3{font-family:Fraunces,Georgia,serif;letter-spacing:0}
+.rise>*{animation:srise .6s cubic-bezier(.2,.8,.2,1) both}.rise>*:nth-child(2){animation-delay:.07s}.rise>*:nth-child(3){animation-delay:.14s}.rise>*:nth-child(4){animation-delay:.21s}.rise>*:nth-child(5){animation-delay:.28s}.rise>*:nth-child(6){animation-delay:.35s}
+@keyframes srise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes spop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes sspin{to{transform:rotate(360deg)}}
+@keyframes sflick{0%{transform:scale(1) rotate(-5deg)}100%{transform:scale(1.18) rotate(5deg)}}
+@keyframes sshine{60%,100%{transform:translateX(100%)}}
+.shero{position:relative;border-radius:28px;overflow:hidden;padding:22px 20px 22px;background:linear-gradient(160deg,#ffb36b 0%,#ff7e6b 55%,#e85d8a 100%);color:#fff;box-shadow:0 18px 40px -18px #e8604f99}
+.ssun{position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#fff6c9 0%,#ffd76a 40%,#ffd76a00 70%)}
+.srays{position:absolute;right:-150px;top:-150px;width:400px;height:400px;background:repeating-conic-gradient(#ffffff22 0 8deg,#0000 8deg 20deg);border-radius:50%;animation:sspin 40s linear infinite}
+.skick{position:relative;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.92}
+.shi{position:relative;font-size:clamp(30px,8vw,40px)!important;line-height:1.05;margin:6px 0 6px;font-weight:700;color:#fff!important;text-shadow:0 2px 10px #b2405a55}
+.ssub{position:relative;font-weight:700;opacity:.96}
+.schips{position:relative;display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.schip{background:#ffffff33;border:1px solid #ffffff55;padding:7px 12px;border-radius:99px;font-weight:800;font-size:14px;display:flex;gap:6px;align-items:center}
+.sflame{display:inline-block;animation:sflick 1.2s ease-in-out infinite alternate;transform-origin:50% 90%}
+.sring-row{display:flex;align-items:center;gap:16px;margin:20px 2px 8px}
+.sring{width:92px;height:92px;flex:none;position:relative}.sring svg{width:100%;height:100%;transform:rotate(-90deg)}.sring circle{transition:stroke-dashoffset .8s cubic-bezier(.3,.9,.3,1)}.strack{stroke:light-dark(#ffe0cf,#4a352c)}
+.sring b{position:absolute;inset:0;display:grid;place-content:center;font-size:24px;font-weight:900;color:#e8604f}
+.sring-row h3{margin:0;font-size:22px;color:var(--st)}.sring-row p{margin:2px 0 0;font-weight:700;color:var(--sm)}
+.ssteps{display:grid;gap:10px}
+.sstep{display:flex;align-items:center;gap:6px;background:var(--sc);border-radius:20px;padding:8px 12px 8px 8px;box-shadow:0 6px 18px -10px var(--sh);transition:transform .15s}
+.sstep.next{outline:3px solid #ff9d6b}
+.sgo{all:unset;flex:1;min-width:0;display:flex;align-items:center;gap:14px;cursor:pointer;padding:6px;border-radius:14px}
+.sgo:active{transform:scale(.97)}.sgo:focus-visible{outline:2px solid #e8604f}
+.sic{width:48px;height:48px;border-radius:16px;display:grid;place-content:center;font-size:24px;flex:none}
+.stx{min-width:0}.stx b{display:block;font-size:17px;color:var(--st)}.stx span{display:block;font-size:14px;color:var(--sm);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stick{all:unset;cursor:pointer;width:32px;height:32px;border-radius:50%;border:2.5px solid light-dark(#f0d6c6,#5a4438);flex:none;display:grid;place-content:center;color:#fff;font-weight:900;margin:6px;transition:background .3s,border-color .3s}
+.stick:focus-visible{outline:2px solid #e8604f;outline-offset:2px}
+.sstep.done .stick{background:#3cc480;border-color:#3cc480}.sstep.just .stick{animation:spop .45s}
+.sstep.done .stx b{text-decoration:line-through;color:var(--sm)}
+.sbtn{display:block;width:100%;margin-top:18px;padding:18px;border:0;border-radius:20px;font:inherit;font-family:Nunito,system-ui,sans-serif;font-size:19px;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff8a5b,#e85d8a);box-shadow:0 10px 24px -10px #e8604faa;position:relative;overflow:hidden;cursor:pointer;min-height:56px}
+.sbtn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0000 30%,#ffffff55 50%,#0000 70%);transform:translateX(-100%);animation:sshine 2.8s ease-in-out infinite}
+.sredo{text-align:center;margin:10px 0 0;color:var(--sm)}
+.sverse{margin-top:16px;background:var(--sc);border-radius:20px;padding:16px 18px;box-shadow:0 6px 18px -10px var(--sh)}
+.skick2{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#e8604f;margin-bottom:6px}
+.sverse q{font-family:Fraunces,Georgia,serif;font-size:19px;line-height:1.38;color:var(--st);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}.sverse small{display:block;margin-top:6px;color:var(--sm);font-weight:800}
+.slvl{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin:16px 4px 4px;font-size:13px;font-weight:800;color:var(--sm)}
+.sbar{height:10px;border-radius:99px;background:light-dark(#ffe0cf,#4a352c);overflow:hidden}.sbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd166,#ff8a5b)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:80}.confetti i{position:absolute;width:9px;height:14px;border-radius:2px;top:-20px;animation:sfall 1.7s cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes sfall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+@media(min-width:900px){.sun{max-width:720px}}
+@media(prefers-reduced-motion:reduce){.srays,.sflame,.sbtn::after,.rise>*,.sstep.just .stick{animation:none}}
 </style>
 </head>
 <body>
@@ -477,21 +523,25 @@ V.home=()=>{const p=place();
  if(!p)return`<div class="cover"><div><h2>Welcome to Trajectory</h2><p class="sub">Your Bible and apologetics plan, one guided day at a time. Pick the day you start; your phase, today's chapters and your verses follow from it.</p></div></div><div class="panel" style="max-width:560px;margin-top:16px"><label for="startIn">Start date</label><input type="date" id="startIn" value="${today()}"><label for="paceIn">Chapters a day</label><select id="paceIn">${[4,5,7,10].map(n=>`<option value="${n}" ${n===7?"selected":""}>${n} a day · about ${n===4?"10":n===5?"8":n===7?"6":"4"} months</option>`).join("")}</select><p><button class="pri" data-act="start">Begin my plan</button></p></div>`;
  const d=day(today()),chs=todayChapters(),chDone=chs.filter(isDone).length,dn=due().length,st=studyToday(),lv=level(),pc=Math.max(.03,(lv.x-lv.from)/(lv.to-lv.from));
  const z=chs.at(-1),rng=chs.length?`${esc(chName(chs[0]))}${chs.length>1?(CH[z][0]===CH[chs[0]][0]?"–"+CH[z][1]:" to "+esc(chName(z))):""}`:"";
- const plan=[["p","Pray","Two quiet minutes with God"],["r","Read",chs.length?`${rng} · ${chDone} of ${chs.length} read`:"Bible finished"],["m","Memorize",dn?`${dn} verse${dn>1?"s":""} ready to review`:"Learn a new verse"],["s","Study",st?esc(st.it[0]):"Free study"],["x","Reflect","Journal, two minutes"]];
- const nDone=plan.filter(x=>d[x[0]]).length,allDone=nDone===5,started=nDone>0||chDone>0,nxt=plan.findIndex(x=>!d[x[0]]);
- const hb=chs.length?CH[chs[0]][0]:"Revelation",hn=pad(CANON.findIndex(c=>c[0]===hb)+1),hr=new Date().getHours();
- const greet=allDone?"Today is done. Well done.":hr<5?"Still up? Let's begin.":hr<12?"Good morning. Let's begin.":hr<18?"Good afternoon. Ready?":"Good evening. Ready?";
- const RN=["I","II","III","IV","V"];
- return`<section class="hero2"><div class="hpic"><img src="img/${hn}.jpg" alt="${esc((ILLUM[hb]||[0,hb])[1])}" onerror="this.remove()"><div class="hshade"></div>
- <div class="seal" role="img" aria-label="Level ${lv.L}, ${esc(lv.title)}"><b>${lv.L}</b><span>${esc(lv.title)}</span></div>
- <div class="htxt"><div class="kicker">Day ${p.day} · ${esc(activePh(p.month).map(x=>"Phase "+x.n+": "+x.name).join(" · ")||"Beyond the plan")}</div><h2>${greet}</h2><p class="sub">${esc(nice(today()))} · about 45 minutes${chs.length?` · today in ${esc(hb)}`:""}</p></div></div>
- <div class="hbody"><div class="prog"><span>Today's path</span><span>${nDone} of 5 done</span></div><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${nDone}"><i style="width:${nDone*20}%"></i></div>
- <ol class="path">${plan.map(([k,t,sub],i)=>`<li class="${d[k]?"done":i===nxt?"next":""}"><button class="pk" data-act="rh" data-k="${k}" aria-pressed="${!!d[k]}" aria-label="Mark ${t} ${d[k]?"not done":"done"}">${d[k]?"✓":RN[i]}</button><button class="pg" data-act="gostep" data-i="${i}"><b>${t}${i===nxt&&!allDone?'<em>Up next</em>':""}</b><span>${sub}</span></button></li>`).join("")}</ol>
- <button class="go" data-act="go">${allDone?"Open today's session":started?"Continue today's session":"Start today's session"}</button>${started?`<p class="redo"><button class="linkbtn" data-act="redo">Restart today from the beginning</button></p>`:""}</div></section>
- <div class="trio"><div><b>${streak()}</b><span>day streak</span><small>best ${bestStreak()}</small></div><div><b>${doneCount()}</b><span>chapters read</span><small>of 1,189</small></div><div><b>${verses().filter(v=>v.box>=5).length}</b><span>verses mastered</span><small>${weekConvs()}/1 talks this week</small></div></div>
- <div class="lvl"><span>Level ${lv.L} · ${esc(lv.title)}</span><div class="pbar"><i style="width:${Math.round(pc*100)}%"></i></div><span>${lv.to-lv.x} XP to level ${lv.L+1}</span></div>
- <p class="note" style="text-align:center">Tap a numeral to tick a step without opening it. Busy day? Do the 10 minutes of memorization and nothing else.</p>
+ const vl=verses().filter(v=>v.text),dv=due()[0]||vl.find(v=>v.box>0)||vl[(p.day-1)%Math.max(1,vl.length)];
+ const plan=[["p","🙏","Pray","Two quiet minutes with God","#ffe1d1"],["r","📖","Read",chs.length?`${rng} · ${chDone} of ${chs.length} read`:"Bible finished","#ffe8b8"],["m","🧠","Memorize",dn?`${dn} verse${dn>1?"s":""} ready to review`:dv?esc(dv.ref):"Learn a new verse","#dff0d6"],["s","🎧","Study",st?esc(st.it[0]):"Free study","#dde6ff"],["x","✍️","Reflect","Journal, two minutes","#f6ddf0"]];
+ const n=plan.filter(x=>d[x[0]]).length,allDone=n===5,started=n>0||chDone>0,nx=plan.findIndex(x=>!d[x[0]]),hr=new Date().getHours();
+ const greet=allDone?"You did it today 🎉":hr<5?"Still up? 🌙":hr<12?"Good morning ☀️":hr<18?"Good afternoon 🌤️":"Good evening 🌅";
+ const MSG=["Let's start with a quick prayer.","Nice start! Now open "+(chs.length?esc(CH[chs[0]][0]):"your reading")+".","Two down. Time for your verse.","Over halfway. Keep going!","Last one: write a few lines.","Day complete. See you tomorrow!"];
+ const C=2*Math.PI*42,first=!HOMEDONE;HOMEDONE=true;const jt=JUSTT;JUSTT=null;
+ return`<div class="sun${first?" rise":""}"><section class="shero"><div class="srays"></div><div class="ssun"></div>
+ <div class="skick">Day ${p.day} · ${esc(activePh(p.month).map(x=>x.name).join(" · ")||"Beyond the plan")}</div>
+ <h2 class="shi">${greet}</h2><div class="ssub">${esc(nice(today()))}${chs.length?` · ${rng}`:""} · about 45 min</div>
+ <div class="schips"><span class="schip"><span class="sflame">🔥</span> ${streak()}-day streak</span><span class="schip">⭐ Level ${lv.L} · ${esc(lv.title)}</span><span class="schip">📖 ${doneCount()} / 1,189</span></div></section>
+ <div class="sring-row"><div class="sring" role="img" aria-label="${n} of 5 steps done"><svg viewBox="0 0 100 100"><defs><linearGradient id="sga"><stop offset="0" stop-color="#ff9d6b"/><stop offset="1" stop-color="#e85d8a"/></linearGradient></defs><circle cx="50" cy="50" r="42" fill="none" class="strack" stroke-width="11"/><circle cx="50" cy="50" r="42" fill="none" stroke="url(#sga)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-n/5)}"/></svg><b>${n}/5</b></div><div><h3>Today's journey</h3><p>${MSG[n]}</p></div></div>
+ <div class="ssteps">${plan.map(([k,e,t,sub,bg],i)=>`<div class="sstep${d[k]?" done":i===nx?" next":""}${jt===k?" just":""}"><button class="sgo" data-act="gostep" data-i="${i}"><span class="sic" style="background:${bg}">${e}</span><span class="stx"><b>${t}</b><span>${sub}</span></span></button><button class="stick" data-act="rh" data-k="${k}" aria-pressed="${!!d[k]}" aria-label="Mark ${t} ${d[k]?"not done":"done"}">${d[k]?"✓":""}</button></div>`).join("")}</div>
+ <button class="sbtn" data-act="go">${allDone?"Open today's session":started?"Continue today's session":"Start today's session"}</button>${started?`<p class="sredo"><button class="linkbtn" data-act="redo">Restart today from the beginning</button></p>`:""}
+ ${dv?`<div class="sverse"><div class="skick2">${dn?"Verse to review":"Verse you're learning"}</div><q>${esc(dv.text)}</q><small>${esc(dv.ref)}</small></div>`:""}
+ <div class="slvl"><span>Level ${lv.L}</span><div class="sbar"><i style="width:${Math.round(pc*100)}%"></i></div><span>${lv.to-lv.x} XP to go</span></div>
+ <p class="note" style="text-align:center">Tap a circle to tick a step without opening it. Busy day? Just do the 10 minutes of memorization.</p></div>
  <div class="grid2" style="margin-top:18px"><div class="panel"><h3 style="margin-top:0">Your 3-year trajectory</h3><div class="fig" id="tl"><svg role="img" aria-label="Phase timeline"></svg></div></div><div class="panel"><h3 style="margin-top:0">Last 26 weeks</h3><div class="heat">${heat()}</div><p class="note">Each square is a day; darker means more of the rhythm done.</p>${weekTip()}</div></div>`};
+let HOMEDONE=false,JUSTT=null;
+function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("div");c.className="confetti";const cols=["#ff8a5b","#ffd166","#3cc480","#6aa8ff","#e85d8a","#c9a24f"];for(let i=0;i<80;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"%";e.style.background=cols[i%cols.length];e.style.setProperty("--dx",(Math.random()*160-80)+"px");e.style.setProperty("--r",(Math.random()*720)+"deg");e.style.animationDelay=Math.random()*.4+"s";c.appendChild(e)}document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}
 function weekTip(){const g=new Date().getDay();return`<p class="note" style="margin:0">${g===6?"Saturday: catch up on reading, and watch one debate or long video with notes.":g===0?"Sunday: church, review the week's notes, add 2–3 new memory verses.":"Once a week: one real conversation about Jesus. Log what they asked."}</p>`}
 
 /* daily session */
@@ -626,7 +676,7 @@ V.journal=()=>{const s=jdate||today(),j=jday(s),q="d."+s.slice(8)+".";
 V.profile=()=>{const lv=level(),bs=badges(),parts=xpParts();
  return`<h2>Progress</h2><div class="grid2" style="margin-top:14px"><div class="panel"><span class="kicker">Level ${lv.L}</span><h3 style="margin:4px 0 10px">${esc(lv.title)}</h3><div class="bar"><i style="width:${(lv.x-lv.from)/(lv.to-lv.from)*100}%"></i></div><p class="note">${lv.x} XP · ${lv.to-lv.x} XP to level ${lv.L+1}</p><table class="xp">${parts.map(([l,n,w])=>`<tr><td>${l}</td><td>${n} × ${w}</td><td><b>${n*w}</b></td></tr>`).join("")}</table></div>
  <div class="panel"><h3 style="margin-top:0">Badges <span class="pill">${bs.filter(b=>b[2]).length}/${bs.length}</span></h3><div class="badges">${bs.map((b,i)=>`<div class="badge ${b[2]?"":"off"}">${medal(b[2],i)}<b>${esc(b[0])}</b><span>${esc(b[1])}</span></div>`).join("")}</div></div></div>
- <h3>Settings <span class="note" style="font-family:Inter;font-weight:400">· app version 17</span></h3><div class="grid2"><div class="panel"><label for="startIn">Plan start date</label><input type="date" id="startIn" value="${esc(set0().start||today())}"><label for="paceIn">Chapters a day</label><select id="paceIn">${[3,4,5,6,7,8,10,12].map(n=>`<option ${n===pace()?"selected":""}>${n}</option>`).join("")}</select><label for="trIn">Bible translation for reading links</label><select id="trIn">${["ESV","NKJV","NIV","NASB1995","KJV","CSB"].map(t=>`<option ${t===(set0().tr||"ESV")?"selected":""}>${t}</option>`).join("")}</select><p><button class="pri" data-act="saveset">Save settings</button></p></div>
+ <h3>Settings <span class="note" style="font-family:Inter;font-weight:400">· app version 18</span></h3><div class="grid2"><div class="panel"><label for="startIn">Plan start date</label><input type="date" id="startIn" value="${esc(set0().start||today())}"><label for="paceIn">Chapters a day</label><select id="paceIn">${[3,4,5,6,7,8,10,12].map(n=>`<option ${n===pace()?"selected":""}>${n}</option>`).join("")}</select><label for="trIn">Bible translation for reading links</label><select id="trIn">${["ESV","NKJV","NIV","NASB1995","KJV","CSB"].map(t=>`<option ${t===(set0().tr||"ESV")?"selected":""}>${t}</option>`).join("")}</select><p><button class="pri" data-act="saveset">Save settings</button></p></div>
  <div class="panel"><h4 style="margin:0">Put it on your home screen</h4>
  <p class="sub"><b>iPhone:</b> open this page in Safari, tap Share, then Add to Home Screen.<br><b>Android:</b> open it in Chrome, tap the ⋮ menu, then Add to Home screen.<br><b>Laptop:</b> in Chrome or Edge, use the install icon in the address bar${deferredInstall?", or the button below":""}. On a Mac in Safari: File, then Add to Dock.</p>${deferredInstall?`<button class="pri" data-act="install">Install on this device</button>`:""}
  <h4 style="margin:18px 0 0">Your records</h4><p class="sub">${mode==="db"?`Saved to your private account (${esc(userEmail)}) as you type. Your phone and laptop show the same data, and each device keeps a copy for offline use.`:"Not signed in."}</p>${mode==="db"?`<p><button class="sm" data-act="signout">Sign out</button></p>`:""}
@@ -673,7 +723,7 @@ M.addEventListener("click",e=>{const vsEl=!e.target.closest("[data-act],a,button
  else if(a==="go"){const d=day(today());step=STEPS.findIndex(s=>!d[s[0]]);if(step<0)step=5;if(location.hash==="#session")render();else location.hash="session";scrollTo(0,0)}
  else if(a==="next"){const k2=STEPS[step][0];if(k2==="r"){const chs=todayChapters();if(chs.length&&!chs.every(isDone)&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Not all chapters ticked. Continue anyway?";return}}dayEdit(today(),d=>d[k2]=1,{silent:true});step=Math.min(5,step+1);fc=null;render();scrollTo(0,0)}
  else if(a==="back"){step=Math.max(0,step-1);fc=null;render();scrollTo(0,0)}
- else if(a==="rh"){dayEdit(today(),d=>d[k]=d[k]?0:1)}
+ else if(a==="rh"){const was=!!day(today())[k];JUSTT=was?null:k;dayEdit(today(),d=>d[k]=d[k]?0:1);if(!was&&["p","r","m","s","x"].every(q=>day(today())[q]))confetti()}
  else if(a==="ch"){setCh(+k,b.checked);const chs=todayChapters();if(b.checked&&chs.length&&chs.every(isDone)){dayEdit(today(),d=>d.r=1,{silent:true});toast("Today's reading is done")}render()}
  else if(a==="explain"){ask("ex"+k,`You are a careful Bible teacher helping a Christian who is studying apologetics. Explain ${chName(+k)}. Use these short sections, plain text, under 280 words: Summary (2-3 sentences); What it shows about God or Jesus; Key verses (with references); How it comes up in conversations or debates with Muslims, Jews or skeptics; One question to think about. Be accurate and do not invent quotations.`)}
  else if(a==="quiz"){quizStart()}
