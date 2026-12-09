@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trajectory: home page styles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0}body{font-family:Nunito,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;transition:background .5s}
+button{font:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
+.pick{position:sticky;top:0;z-index:20;display:flex;gap:6px;padding:10px 12px calc(10px);padding-top:calc(10px + env(safe-area-inset-top));background:#ffffffd9;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #0001}
+.pick button{flex:1;padding:10px 6px;border-radius:12px;background:#f1efe9;color:#333;font-weight:800;font-size:14px}
+.pick button[aria-pressed=true]{background:#1e1b2e;color:#fff}
+.v{display:none;max-width:560px;margin:0 auto;padding:16px 16px 120px}.v.on{display:block}
+.lbl{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin:4px 2px 10px}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rise>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}.rise>*:nth-child(2){animation-delay:.08s}.rise>*:nth-child(3){animation-delay:.16s}.rise>*:nth-child(4){animation-delay:.24s}.rise>*:nth-child(5){animation-delay:.32s}.rise>*:nth-child(6){animation-delay:.4s}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.confetti i{position:absolute;width:9px;height:14px;border-radius:2px;top:-20px;animation:fall 1.6s cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r));opacity:.9}}
+
+/* ===== A: Sunrise ===== */
+body.A{background:linear-gradient(180deg,#fff4e3 0%,#ffe9d6 40%,#fdf6ee 100%);color:#3a2a20}
+.A .hero{position:relative;border-radius:28px;overflow:hidden;padding:22px 20px 24px;background:linear-gradient(160deg,#ffb36b 0%,#ff7e6b 55%,#e85d8a 100%);color:#fff;box-shadow:0 18px 40px -18px #e8604f99}
+.A .sun{position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#fff6c9 0%,#ffd76a 40%,#ffd76a00 70%)}
+.A .rays{position:absolute;right:-150px;top:-150px;width:400px;height:400px;background:repeating-conic-gradient(#ffffff22 0 8deg,#0000 8deg 20deg);border-radius:50%;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.A .hi{position:relative;font-family:Fraunces,serif;font-size:34px;line-height:1.05;margin:6px 0 6px;font-weight:700}
+.A .sub{position:relative;opacity:.95;font-weight:700}
+.A .chips{position:relative;display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.A .chip{background:#ffffff33;border:1px solid #ffffff55;padding:7px 12px;border-radius:99px;font-weight:800;font-size:14px;display:flex;gap:6px;align-items:center}
+.A .flame{display:inline-block;animation:flick 1.2s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes flick{0%{transform:scale(1) rotate(-4deg)}100%{transform:scale(1.15) rotate(4deg)}}
+.A .ringrow{display:flex;align-items:center;gap:16px;margin:20px 2px 6px}
+.A .ring{width:92px;height:92px;flex:none;position:relative}.A .ring svg{width:100%;height:100%;transform:rotate(-90deg)}.A .ring circle{transition:stroke-dashoffset .8s cubic-bezier(.3,.9,.3,1)}
+.A .ring b{position:absolute;inset:0;display:grid;place-content:center;font-size:24px;font-weight:900;color:#e8604f}
+.A .ringrow h3{margin:0;font-family:Fraunces,serif;font-size:22px}.A .ringrow p{margin:2px 0 0;font-weight:700;color:#8a6b5a}
+.A .steps{display:grid;gap:10px;margin-top:10px}
+.A .step{display:flex;align-items:center;gap:14px;background:#fff;border-radius:20px;padding:14px;box-shadow:0 6px 18px -10px #c0704a66;text-align:left;width:100%;transition:transform .15s}
+.A .step:active{transform:scale(.97)}
+.A .ic{width:48px;height:48px;border-radius:16px;display:grid;place-content:center;font-size:24px;flex:none}
+.A .step b{display:block;font-size:17px;color:#3a2a20}.A .step span{font-size:14px;color:#8a6b5a;font-weight:600}
+.A .tick{margin-left:auto;width:30px;height:30px;border-radius:50%;border:2.5px solid #f0d6c6;flex:none;display:grid;place-content:center;color:#fff;font-weight:900;transition:.3s}
+.A .step.done .tick{background:#3cc480;border-color:#3cc480;animation:pop .4s}.A .step.done b{text-decoration:line-through;color:#b09888}
+.A .step.next{outline:3px solid #ff9d6b;outline-offset:0}
+.A .go{display:block;width:100%;margin-top:18px;padding:18px;border-radius:20px;font-size:19px;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff8a5b,#e85d8a);box-shadow:0 10px 24px -10px #e8604faa;position:relative;overflow:hidden}
+.A .go::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0000 30%,#ffffff55 50%,#0000 70%);transform:translateX(-100%);animation:shine 2.8s ease-in-out infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.A .verse{margin-top:16px;background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 6px 18px -10px #c0704a55}
+.A .verse q{font-family:Fraunces,serif;font-size:19px;line-height:1.35;quotes:"“" "”"}.A .verse small{display:block;margin-top:6px;color:#e8604f;font-weight:800}
+
+/* ===== B: Quest map ===== */
+body.B{background:#f3f7ff;overflow-x:hidden;color:#1f2547}
+.B .top{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.B .pill{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:8px 12px;font-weight:900;box-shadow:0 3px 0 #dfe5f5}
+.B .pill.fire{color:#ff7a1a}.B .pill.gem{color:#2f8cff}.B .pill.lvl{color:#8b5cf6}
+.B .card{margin-top:14px;border-radius:24px;padding:18px;background:linear-gradient(135deg,#6d5dfc,#8b5cf6 50%,#c06cf0);color:#fff;box-shadow:0 6px 0 #4c3fd1;position:relative;overflow:hidden}
+.B .card h2{margin:0;font-size:26px;font-weight:900}.B .card p{margin:4px 0 12px;font-weight:700;opacity:.9}
+.B .xp{height:14px;border-radius:99px;background:#ffffff40;overflow:hidden}.B .xp i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffe066,#ffb703);transition:width 1s cubic-bezier(.3,.9,.3,1)}
+.B .card small{display:block;margin-top:6px;font-weight:800;opacity:.9}
+.B .float{position:absolute;right:14px;top:10px;font-size:46px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(6deg)}}
+.B .map{position:relative;margin:56px auto 0;overflow:visible;width:100%;max-width:360px}
+.B .node{position:relative;display:flex;flex-direction:column;align-items:center;margin-bottom:52px}
+.B .node:nth-child(2){transform:translateX(64px)}.B .node:nth-child(4){transform:translateX(-64px)}
+.B .bub{width:78px;height:72px;border-radius:50%;font-size:32px;display:grid;place-content:center;background:#e3e8f5;box-shadow:0 7px 0 #c6cde2;transition:transform .1s}
+.B .bub:active{transform:translateY(5px);box-shadow:0 2px 0 #c6cde2}
+.B .done .bub{background:#ffc93c;box-shadow:0 7px 0 #e0a400}
+.B .next .bub{background:#58cc02;box-shadow:0 7px 0 #46a302;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 7px 0 #46a302,0 0 0 0 #58cc0288}70%{box-shadow:0 7px 0 #46a302,0 0 0 16px #58cc0200}100%{box-shadow:0 7px 0 #46a302,0 0 0 0 #58cc0200}}
+.B .node b{margin-top:10px;font-weight:900}.B .node span{font-size:13px;font-weight:700;color:#6b7394}
+.B .start{position:absolute;top:-46px;background:#fff;border:2px solid #e3e8f5;color:#58cc02;font-weight:900;padding:6px 12px;border-radius:12px;animation:bob 1.6s ease-in-out infinite;white-space:nowrap}
+.B .start::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+.B .chest{font-size:44px;text-align:center;margin-top:-6px;filter:grayscale(1);opacity:.6}.B .chest.open{filter:none;opacity:1;animation:pop .5s}
+.B .go{display:block;width:100%;margin-top:14px;padding:17px;border-radius:18px;font-size:18px;font-weight:900;color:#fff;background:#58cc02;box-shadow:0 6px 0 #46a302;text-transform:uppercase;letter-spacing:.04em}
+.B .go:active{transform:translateY(4px);box-shadow:0 2px 0 #46a302}
+
+/* ===== C: Calm sky ===== */
+body.C{background:#1b2a6b;color:#fff}
+.C .sky{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;background:linear-gradient(180deg,#1b2a6b 0%,#4b4fae 45%,#f2a6a0 100%)}
+.C .sky i{position:absolute;border-radius:50%;background:#fff;opacity:.0;animation:twinkle 4s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.8}}
+.C .sky .orb{position:absolute;width:260px;height:260px;border-radius:50%;filter:blur(40px);opacity:.5;animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(60px,80px) scale(1.2)}}
+.C .wrap{position:relative;z-index:1}
+.C .date{font-weight:700;opacity:.8}.C h2{font-family:Fraunces,serif;font-size:36px;margin:2px 0 18px;font-weight:500;line-height:1.05}
+.C .big{display:grid;place-items:center;margin:6px 0 18px}
+.C .big .ring{width:210px;height:210px;position:relative}.C .big svg{width:100%;height:100%;transform:rotate(-90deg);filter:drop-shadow(0 0 12px #ffd9a880)}
+.C .big circle{transition:stroke-dashoffset 1s cubic-bezier(.3,.9,.3,1)}
+.C .big .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.C .big .in b{font-size:46px;font-weight:900;line-height:1}.C .big .in span{font-weight:700;opacity:.85}
+.C .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.C .glass{background:#ffffff1f;border:1px solid #ffffff38;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px}
+.C .stat{padding:12px 6px;text-align:center}.C .stat b{display:block;font-size:24px;font-weight:900}.C .stat span{font-size:12px;font-weight:700;opacity:.85}
+.C .steps{padding:6px}
+.C .step{display:flex;align-items:center;gap:14px;padding:12px;border-radius:16px;width:100%;background:none;color:#fff;text-align:left}
+.C .step+.step{border-top:1px solid #ffffff20;border-radius:0}
+.C .ic{width:42px;height:42px;border-radius:50%;display:grid;place-content:center;background:#ffffff26;font-size:20px;flex:none;transition:.3s}
+.C .step b{display:block;font-size:17px}.C .step span{font-size:14px;opacity:.8;font-weight:600}
+.C .step.done .ic{background:#ffd9a8;color:#3a2a6b;animation:pop .4s}.C .step.done b{opacity:.6}
+.C .step.next .ic{box-shadow:0 0 0 3px #ffd9a8}
+.C .go{display:block;width:100%;margin-top:16px;padding:18px;border-radius:99px;font-size:18px;font-weight:900;color:#2b2160;background:linear-gradient(90deg,#ffe2b8,#ffc2a8);box-shadow:0 10px 30px -10px #ffc2a8}
+.C .verse{margin-top:14px;padding:18px}.C .verse q{font-family:Fraunces,serif;font-size:20px;line-height:1.35}.C .verse small{display:block;margin-top:8px;font-weight:800;opacity:.8}
+.hint{text-align:center;font-size:13px;font-weight:700;opacity:.65;margin-top:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body class="A">
+<div class="pick" role="tablist"><button data-v="A" aria-pressed="true">A · Sunrise</button><button data-v="B" aria-pressed="false">B · Quest</button><button data-v="C" aria-pressed="false">C · Night sky</button></div>
+
+<section class="v A on rise" id="A">
+ <div class="hero"><div class="rays"></div><div class="sun"></div>
+  <div class="lbl" style="position:relative;opacity:.9;color:#fff">Day 1 · Bible foundations</div>
+  <div class="hi">Good evening ☀️</div><div class="sub">Today: Mark 1–10 · about 45 min</div>
+  <div class="chips"><span class="chip"><span class="flame">🔥</span> 3-day streak</span><span class="chip">⭐ Level 1 · Seeker</span><span class="chip">📖 0 / 1,189</span></div></div>
+ <div class="ringrow"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#ffe0cf" stroke-width="11"/><circle class="arc" cx="50" cy="50" r="42" fill="none" stroke="url(#ga)" stroke-width="11" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264"/><defs><linearGradient id="ga"><stop offset="0" stop-color="#ff9d6b"/><stop offset="1" stop-color="#e85d8a"/></linearGradient></defs></svg><b class="cnt">0/5</b></div><div><h3>Today's journey</h3><p class="msg">Let's start with a quick prayer.</p></div></div>
+ <div class="steps"></div>
+ <button class="go">Start today's session</button>
+ <div class="verse"><q>I can do all things through Christ who gives me strength.</q><small>Verse you're learning · Philippians 4:13</small></div>
+ <p class="hint">Tap the circles to tick steps and watch it react.</p>
+</section>
+
+<section class="v B" id="B">
+ <div class="top"><span class="pill fire">🔥 3</span><span class="pill gem">💎 140 XP</span><span class="pill lvl">⭐ Lv 1</span></div>
+ <div class="card"><div class="float">📜</div><h2>Day 1 quest</h2><p>Mark 1–10 · 5 steps · 45 min</p><div class="xp"><i></i></div><small class="xpt">0 / 5 steps · treasure at the end</small></div>
+ <div class="map"></div>
+ <div class="chest">🎁</div>
+ <button class="go">Start quest</button>
+ <p class="hint">Tap the bubbles to complete steps. Finish all five to open the chest.</p>
+</section>
+
+<section class="v C" id="C"><div class="sky"></div><div class="wrap">
+ <div class="date">Wednesday, December 9 · Day 1</div><h2>Good evening.<br>Be still a moment.</h2>
+ <div class="big"><div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#ffffff22" stroke-width="6"/><circle class="arc" cx="50" cy="50" r="44" fill="none" stroke="url(#gc)" stroke-width="6" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5"/><defs><linearGradient id="gc"><stop offset="0" stop-color="#ffe2b8"/><stop offset="1" stop-color="#ff9fb0"/></linearGradient></defs></svg><div class="in"><b class="cnt">0</b><span>of 5 today</span></div></div></div>
+ <div class="stats"><div class="glass stat"><b>🔥 3</b><span>day streak</span></div><div class="glass stat"><b>0</b><span>chapters</span></div><div class="glass stat"><b>Lv 1</b><span>Seeker</span></div></div>
+ <div class="glass steps"></div>
+ <button class="go">Begin today's time with God</button>
+ <div class="glass verse"><q>Be still, and know that I am God.</q><small>Psalm 46:10</small></div>
+ <p class="hint">Tap the circles to tick steps.</p>
+</div></section>
+
+<script>
+const ST=[["🙏","Pray","Two quiet minutes with God","#ffe1d1"],["📖","Read","Mark 1–10 · 0 of 10 read","#ffe8b8"],["🧠","Memorize","Philippians 4:13","#e0f0d8"],["🎧","Study","Jordan Peterson: Genesis series","#dde6ff"],["✍️","Reflect","Journal, two minutes","#f6ddf0"]];
+const MSG=["Let's start with a quick prayer.","Nice! Now open Mark.","Two down. Time for your verse.","Over halfway. Keep going!","Last one: write a few lines.","Day complete! 🎉"];
+let done=[0,0,0,0,0];
+function confetti(){const c=document.createElement("div");c.className="confetti";const cols=["#ff8a5b","#ffd166","#58cc02","#2f8cff","#c06cf0","#ff9fb0"];for(let i=0;i<70;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"%";e.style.background=cols[i%cols.length];e.style.setProperty("--dx",(Math.random()*160-80)+"px");e.style.setProperty("--r",(Math.random()*720)+"deg");e.style.animationDelay=Math.random()*.4+"s";c.appendChild(e)}document.body.appendChild(c);setTimeout(()=>c.remove(),2400)}
+function toggle(i){done[i]^=1;draw();const n=done.filter(Boolean).length;if(n===5&&done[i])confetti()}
+function draw(){const n=done.filter(Boolean).length,nx=done.indexOf(0);
+ // A
+ document.querySelector("#A .steps").innerHTML=ST.map(([e,t,s,bg],i)=>`<button class="step ${done[i]?"done":i===nx?"next":""}" data-i="${i}"><span class="ic" style="background:${bg}">${e}</span><span><b>${t}</b><span>${s}</span></span><span class="tick">${done[i]?"✓":""}</span></button>`).join("");
+ document.querySelector("#A .arc").style.strokeDashoffset=264*(1-n/5);document.querySelector("#A .cnt").textContent=n+"/5";document.querySelector("#A .msg").textContent=MSG[n];
+ // B
+ document.querySelector("#B .map").innerHTML=ST.map(([e,t,s],i)=>`<div class="node ${done[i]?"done":i===nx?"next":""}">${i===nx?'<span class="start">'+(n?"NEXT":"START")+'</span>':""}<button class="bub" data-i="${i}">${done[i]?"⭐":e}</button><b>${t}</b><span>${s.split(" · ")[0]}</span></div>`).join("");
+ document.querySelector("#B .xp i").style.width=n*20+"%";document.querySelector("#B .xpt").textContent=n===5?"Quest complete! +50 XP":`${n} / 5 steps · treasure at the end`;document.querySelector("#B .chest").className="chest"+(n===5?" open":"");document.querySelector("#B .chest").textContent=n===5?"🏆":"🎁";
+ // C
+ document.querySelector("#C .steps").innerHTML=ST.map(([e,t,s],i)=>`<button class="step ${done[i]?"done":i===nx?"next":""}" data-i="${i}"><span class="ic">${done[i]?"✓":e}</span><span><b>${t}</b><span>${s}</span></span></button>`).join("");
+ document.querySelector("#C .arc").style.strokeDashoffset=276.5*(1-n/5);document.querySelector("#C .cnt").textContent=n;
+}
+document.addEventListener("click",e=>{const s=e.target.closest("[data-i]");if(s){toggle(+s.dataset.i);return}const v=e.target.closest("[data-v]");if(v){document.querySelectorAll(".pick button").forEach(b=>b.setAttribute("aria-pressed",b===v));document.querySelectorAll(".v").forEach(x=>x.classList.toggle("on",x.id===v.dataset.v));document.querySelectorAll(".v").forEach(x=>x.classList.toggle("rise",x.id===v.dataset.v));document.body.className=v.dataset.v;scrollTo(0,0)}const g=e.target.closest(".go");if(g){const i=done.indexOf(0);if(i>=0)toggle(i)}});
+const sky=document.querySelector("#C .sky");for(let i=0;i<40;i++){const s=document.createElement("i");const z=Math.random()*2.5+1;s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;top:${Math.random()*55}%;animation-delay:${Math.random()*4}s`;sky.appendChild(s)}
+[["#ff9fb0","-60px","40%"],["#8fa2ff","60%","10%"]].forEach(([c,l,t])=>{const o=document.createElement("div");o.className="orb";o.style.cssText=`background:${c};left:${l};top:${t}`;sky.appendChild(o)});
+draw();
+const q=new URLSearchParams(location.search).get("v");if(q)document.querySelector(`[data-v="${q}"]`)?.click();
+</script></body></html>
